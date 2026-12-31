@@ -22,8 +22,10 @@ import tempfile
 import time
 import urllib.request
 import zipfile
+from lab_selection import scope_needs, TENANCY
+from cluster_support import cpu_agent_command
 
-VERSION = "3.0"
+VERSION = "3.1"
 K3S_VERSION = "v1.34.1+k3s1"  # same Kubernetes minor as the course matrix
 VAST_GUIDE = "https://docs.vast.ai/guides/instances/virtual-machines"
 
@@ -46,7 +48,9 @@ def host_environment():
 K3S_GPU_BOOTSTRAP = r'''
 if [[ "${INSTALL_PLATFORM:-0}" == 1 ]]; then
   # K3s detects the preinstalled NVIDIA runtime; never replace the rental's driver.
-  bash platform/bootstrap.sh --cpu
+  FILTER=()
+  [[ -z "${RUNNER_PLATFORM_COMPONENTS:-}" ]] || FILTER=(--only "$RUNNER_PLATFORM_COMPONENTS")
+  bash platform/bootstrap.sh --cpu "${FILTER[@]}"
   helm repo add nvidia https://helm.ngc.nvidia.com/nvidia
   helm upgrade --install gpu-operator nvidia/gpu-operator --version "$GPU_OPERATOR" \
     -n gpu-operator --create-namespace -f platform/helm-values/gpu-operator.yaml \
@@ -58,7 +62,11 @@ if [[ "${INSTALL_PLATFORM:-0}" == 1 ]]; then
   done
   [[ "$COUNT" -ge 1 ]] || { echo 'GPU device plugin did not advertise physical GPUs'; exit 1; }
 fi
-bash platform/verify-platform.sh
+if [[ -n "${RUNNER_PLATFORM_COMPONENTS:-}" ]]; then
+  python "$RUNNER_VERIFY_PLATFORM" --components "$RUNNER_PLATFORM_COMPONENTS" --gpu
+else
+  bash platform/verify-platform.sh
+fi
 '''
 # Versions not supplied by Code/platform/versions.env are explicit bootstrap pins.
 # Release asset metadata supplies SHA256. Never silently execute an unverified file.
@@ -143,7 +151,7 @@ def matrix_values(path):
 def fetch(url):
     if not url.startswith("https://"):
         raise SetupError("Downloads require HTTPS: " + url)
-    req = urllib.request.Request(url, headers={"User-Agent": "Tahakom-Lab-Runner/3.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Tahakom-Lab-Runner/3.1"})
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=90) as response:
@@ -271,7 +279,7 @@ class Assistant:
         return self.command(["sudo", *argv], **kwargs)
 
     def initialize(self):
-        print("Tahakom Lab Runner 3.0 — install, configure, execute")
+        print("Tahakom Lab Runner 3.1 — install, configure, execute selected labs")
         print("Host provisioning: Ubuntu 22.04+ / Ubuntu in WSL2 / Vast VM; hardware and approved assets remain real inputs.")
         print("State: " + str(self.state) + "\nConfiguration: " + str(self.config_path))
         if not self.arch:
@@ -283,7 +291,8 @@ class Assistant:
             raise SetupError("Use Ubuntu 22.04+; bash start.sh bootstraps Python 3.12 on older Python installations.")
         self.host = host_environment()
         private_json(self.state / "host-check.json", self.host)
-        if self.host["container"] and not self.host["systemd"]:
+        needs = getattr(self.args, 'scope_plan', {'docker': True, 'cluster': True})
+        if self.host["container"] and not self.host["systemd"] and needs['cluster']:
             message = "This shell is inside a container. The full course requires Docker and Kubernetes inside a full VM. On Vast use a VM template: " + VAST_GUIDE
             print(message)
             if self.args.cluster not in {"none", "existing"}:
@@ -301,7 +310,7 @@ class Assistant:
         if tuple(map(int, version.split(".")[:2])) < (24, 4):
             packages[packages.index("kcat")] = "kafkacat"
         self.sudo(["apt-get", "install", "-y", "--no-upgrade", *packages])
-        if not (self.host["container"] and not self.host["systemd"]):
+        if (needs['docker'] or needs['cluster']) and not (self.host["container"] and not self.host["systemd"]):
             self.ensure_docker()
         self.save()
 
@@ -418,6 +427,13 @@ class Assistant:
                    f"https://get.helm.sh/helm-{helm}-{self.system}-{self.arch}.tar.gz", ".sha256sum", "tar")),
                  ("terraform", terraform, lambda: self.terraform_install(terraform))]
         for tool, version, install in jobs:
+            requested = getattr(self.args, 'scope_plan', None)
+            if requested is not None:
+                needed = set(requested['tools'])
+                if requested['cluster']:
+                    needed.update({'kubectl','helm','yq','kind'})
+                if tool not in needed:
+                    continue
             try:
                 if not self.cached(tool, version):
                     print(f"Installing {tool} {version} into {self.bin}", flush=True)
@@ -536,6 +552,7 @@ class Assistant:
         # --default-runtime avoids changing every course Pod manifest to add a runtimeClass.
         unit = self.state / "tahakom-k3s.service"
         command = [binary, "server", "--disable", "traefik", "--disable", "servicelb",
+                   '--tls-san', 'tahakom-server.internal',
                    "--default-runtime", "nvidia", "--node-name", "tahakom-gpu", "--node-label", "course.mlops/pool=gpu",
                    "--write-kubeconfig", str(source_config), "--write-kubeconfig-mode", "600"]
         unit.write_text("[Unit]\nDescription=Tahakom dedicated K3s GPU lab\nAfter=network-online.target\nWants=network-online.target\n[Service]\nType=notify\nRestart=on-failure\nRestartSec=5s\nDelegate=yes\nKillMode=process\nLimitNOFILE=1048576\nTasksMax=infinity\nExecStart=" + shlex.join(command) + "\n[Install]\nWantedBy=multi-user.target\n")
@@ -543,7 +560,7 @@ class Assistant:
         self.sudo(["modprobe", "br_netfilter"])
         self.sudo(["sysctl", "-w", "net.ipv4.ip_forward=1"])
         self.sudo(["sysctl", "-w", "net.bridge.bridge-nf-call-iptables=1"])
-        self.command(["docker", "run", "--rm", "--gpus", "all", "--entrypoint", "nvidia-smi", "nvidia/cuda:" + matrix.get("CUDA", "12.8.1-cudnn-runtime-ubuntu24.04")])
+        self.command(["docker", "run", "--rm", "--gpus", "all", "--entrypoint", "nvidia-smi", cuda_probe_image(matrix)])
         registry = self.command(["docker", "inspect", "kind-registry"], capture=True, check=False)
         if registry and registry.returncode == 0:
             container = json.loads(registry.stdout)[0]
@@ -558,11 +575,14 @@ class Assistant:
         private_json(marker, {"version": K3S_VERSION, "service": str(service)})
         self.sudo(["install", "-d", "-m", "0755", "/etc/rancher/k3s"])
         self.sudo(["install", "-m", "0600", registry_config, registries])
+        changed = service.exists() and service.read_text() != unit.read_text()
         self.sudo(["install", "-m", "0644", unit, service])
         # Record ownership before starting so a failed first start can be retried.
         private_json(marker, {"version": K3S_VERSION, "service": str(service)})
         self.sudo(["systemctl", "daemon-reload"])
         self.sudo(["systemctl", "enable", "--now", "tahakom-k3s"])
+        if changed:
+            self.sudo(['systemctl','restart','tahakom-k3s'])
         end = time.monotonic() + 180
         while not source_config.exists() and time.monotonic() < end:
             time.sleep(2)
@@ -574,6 +594,8 @@ class Assistant:
         runner.env["KUBECONFIG"] = str(private_config)
         self.command(["kubectl", "wait", "--for=condition=Ready", "node/tahakom-gpu", "--timeout=180s"])
         self.command(["kubectl", "config", "rename-context", "default", "tahakom-k3s"], check=False)
+        self.k3s_cpu_worker()
+        self.command(['kubectl','taint','node/tahakom-gpu','nvidia.com/gpu=present:NoSchedule','--overwrite'])
         values = self.config["values"]
         values["INSTALL_PLATFORM"] = "1"
         if not values.get("REGISTRY"):
@@ -586,9 +608,12 @@ class Assistant:
         self.config["kube_context"] = "tahakom-k3s"
         if "PLATFORM.bootstrap" not in self.config.get("overrides", {}):
             step = next(s for s in runner.workflow if s["id"] == "PLATFORM.bootstrap")
-            step["shell"], step["site_override"] = K3S_GPU_BOOTSTRAP, True
+            step["shell"], step["site_override"] = K3S_GPU_BOOTSTRAP + '\n' + TENANCY, True
         if "X1.disconnected-cluster-pull" not in self.config.get("overrides", {}):
-            step = next(s for s in runner.workflow if s["id"] == "X1.disconnected-cluster-pull")
+            step = next((s for s in runner.workflow if s["id"] == "X1.disconnected-cluster-pull"), None)
+            if step is None:
+                self.save()
+                return
             values["KIND_CLUSTER"] = "tahakom-airgap"
             step["shell"] = '''
 export KUBECONFIG="$OUT/airgap-kubeconfig.private"
@@ -602,6 +627,34 @@ bash platform/kind/local-registry.sh "$KIND_CLUSTER"
 ''' + step["shell"]
             step["site_override"] = True
         self.save()
+
+    def k3s_cpu_worker(self):
+        network=self.command(['docker','network','inspect','tahakom-k3s-cpu'],capture=True,check=False)
+        if not network or network.returncode:
+            self.command(['docker','network','create','--label','tahakom.setup=k3s','tahakom-k3s-cpu'])
+            network=self.command(['docker','network','inspect','tahakom-k3s-cpu'],capture=True)
+        net=json.loads(network.stdout)[0]
+        if net.get('Labels',{}).get('tahakom.setup')!='k3s':
+            raise SetupError('Existing tahakom-k3s-cpu network was not created by this lab setup')
+        gateway=net['IPAM']['Config'][0]['Gateway']
+        self.command(['docker','network','connect','tahakom-k3s-cpu','kind-registry'],check=False)
+        token=self.state/'k3s-agent-token.private'
+        self.sudo(['install','-m','0600','-o',str(os.getuid()),'-g',str(os.getgid()),'/var/lib/rancher/k3s/server/agent-token',token])
+        (self.state/'cpu-registries.yaml').write_text('mirrors:\n  "localhost:5001":\n    endpoint:\n      - "http://kind-registry:5000"\n')
+        old=self.command(['docker','inspect','tahakom-k3s-cpu'],capture=True,check=False)
+        if old and old.returncode==0:
+            if json.loads(old.stdout)[0].get('Config',{}).get('Labels',{}).get('tahakom.setup')!='k3s':
+                raise SetupError('Existing tahakom-k3s-cpu container was retained; it is not owned by the lab setup')
+            self.command(['docker','start','tahakom-k3s-cpu'])
+        else:
+            self.command(cpu_agent_command(self.state,gateway,K3S_VERSION))
+        end=time.monotonic()+180
+        while time.monotonic()<end:
+            p=self.command(['kubectl','get','node/tahakom-cpu'],capture=True,check=False,timeout=15)
+            if p and p.returncode==0:
+                break
+            time.sleep(3)
+        self.command(['kubectl','wait','--for=condition=Ready','node/tahakom-cpu','--timeout=180s'])
 
     def input_help(self, name, item):
         if name in HELP:
@@ -688,11 +741,15 @@ bash platform/kind/local-registry.sh "$KIND_CLUSTER"
 
     def prepare(self, runner):
         matrix = matrix_values(runner.code / "platform/versions.env")
+        needs = scope_needs(runner.workflow)
+        self.args.scope_plan = needs
         self.install_tools(matrix)
         runner.env.update({k: os.environ[k] for k in ("PATH", "CT_CHART_YAML_SCHEMA", "CT_LINT_CONF")})
-        self.gpu_guidance(runner, matrix)
+        if needs['docker'] or needs['cluster']:
+            self.gpu_guidance(runner, matrix)
         try:
-            self.managed_cluster(runner)
+            if needs['cluster']:
+                self.managed_cluster(runner)
         except (OSError, SetupError) as exc:
             self.errors.append({"tool": "sandbox", "reason": str(exc)})
             print("Sandbox setup needs attention: " + str(exc))
@@ -741,7 +798,8 @@ bash platform/kind/local-registry.sh "$KIND_CLUSTER"
                     self.errors.append({"tool": "nvidia-container-toolkit", "reason": str(exc)})
             else:
                 self.errors.append({"tool": "nvidia-container-toolkit", "reason": "Docker GPU runtime needs setup; see https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html"})
-        if not shutil.which("trtexec"):
+        needs_trt = 'trtexec' in scope_needs(runner.workflow)['tools']
+        if needs_trt and not shutil.which("trtexec"):
             print("TensorRT's native trtexec CLI is distributed with NVIDIA's SDK. Supply a compatible staged SDK binary; Python wheels alone do not supply this CLI.")
             path = self.config.get("setup", {}).get("trtexec_path") or self.ask("Absolute path to compatible trtexec (Enter to defer)")
             if path:
@@ -788,7 +846,7 @@ bash platform/kind/local-registry.sh "$KIND_CLUSTER"
             text += ["- " + row["step"] + ": " + "; ".join(row["missing"])]
         (self.state / "setup-report.md").write_text("\n".join(text) + "\n")
         print(f"\nSetup report: {self.state / 'setup-report.md'}")
-        print(f"Starting all 23 lab workflows; {len(missing)} steps currently need external inputs/tools.")
+        print(f"Starting requested labs {', '.join(getattr(runner, 'target_labs', ['all']))}; {len(missing)} scoped steps currently need external inputs/tools.")
         print("Independent executable work continues; missing requirements never count as a pass.\n")
 
     def resolve_step_inputs(self, runner, spec, missing):
@@ -814,15 +872,22 @@ bash platform/kind/local-registry.sh "$KIND_CLUSTER"
                 self.save()
 
 
-def setup_plan():
-    return {"version": VERSION, "host": "Ubuntu 22.04+ / WSL2 / Vast VM (amd64 or arm64)",
+def cuda_probe_image(matrix):
+    version = matrix.get('CUDA', '12.8.1')
+    if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+        raise SetupError('CUDA must be a semantic version from the course version matrix')
+    return 'nvidia/cuda:' + version + '-cudnn-runtime-ubuntu24.04'
+
+
+def setup_plan(scope=None):
+    return {"version": VERSION, 'selected_scope': scope, "host": "Ubuntu 22.04+ / WSL2 / Vast VM (amd64 or arm64)",
             "system_packages": BASE_PACKAGES,
-            "tools": {name: {"publisher": v[0], "default_version": v[1], "asset": v[2]} for name, v in TOOLS.items()},
+            "tools": {name: {"publisher": v[0], "default_version": v[1], "asset": v[2]} for name, v in TOOLS.items() if scope is None or name in scope['tools'] or scope['cluster'] and name in {'kind','yq'}},
             "other_tools": ["Docker Engine + buildx + compose", "kubectl (course Kubernetes version)",
                             "Helm 3.19.0", "Terraform (course version)", "K3s " + K3S_VERSION + " (GPU VM profile)",
                             "uv 0.9.6 + private Python 3.12 (when needed)", "llama-server (if GGUF supplied)"],
             "stages": ["install host prerequisites", "clone course Code", "read course version matrix", "install verified CLI tools",
                        "create/select dedicated lab cluster", "guide and save configuration", "install CPU/Feast environments",
-                       "run complete CPU tests", "bootstrap platform and run 114 workflow steps", "write reports"],
+                       "run scoped CPU regression nodes (complete CPU suite in all-lab mode)", "bootstrap required platform components and run selected steps (all 114 in all-lab mode)", "write scoped reports"],
             "external_inputs": ["GPU hardware/drivers and vendor model/video assets", "service endpoints and credentials",
                                 "reviewer identities, reviewed files and actual observation receipts"]}

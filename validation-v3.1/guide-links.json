@@ -1,0 +1,72 @@
+[
+  [
+    "console",
+    200,
+    "https://cloud.vast.ai/"
+  ],
+  [
+    "vm",
+    200,
+    "https://docs.vast.ai/guides/instances/virtual-machines"
+  ],
+  [
+    "ssh",
+    200,
+    "https://docs.vast.ai/guides/instances/connect/ssh"
+  ],
+  [
+    "keys",
+    200,
+    "https://docs.vast.ai/guides/reference/keys"
+  ],
+  [
+    "rent",
+    200,
+    "https://docs.vast.ai/guides/instances/choosing/find-and-rent"
+  ],
+  [
+    "storage",
+    200,
+    "https://docs.vast.ai/guides/instances/storage/types"
+  ],
+  [
+    "move",
+    200,
+    "https://docs.vast.ai/guides/instances/storage/data-movement"
+  ],
+  [
+    "zip",
+    "validated through Library/repository tools",
+    "https://chatgpt.com/library?file_id=libfile_fde3_f-68fa16947f4c8191a3c9f9db08b28467_18a81ca2ae388191a7cf2fc037dda9a6&account_id=personal"
+  ],
+  [
+    "repo",
+    "validated through Library/repository tools",
+    "https://github.com/KAUST-Academy/2026_Tahakom_MLOps"
+  ],
+  [
+    "trt",
+    200,
+    "https://docs.nvidia.com/deeplearning/tensorrt/latest/installing-tensorrt/installing.html"
+  ],
+  [
+    "ds",
+    200,
+    "https://docs.nvidia.com/deepstream/text/DS_Installation"
+  ],
+  [
+    "lab_trt",
+    "validated through Library/repository tools",
+    "https://github.com/KAUST-Academy/2026_Tahakom_MLOps/blob/main/Code/labs/C06.1-optimization-gates/README.md"
+  ],
+  [
+    "lab_ds",
+    "validated through Library/repository tools",
+    "https://github.com/KAUST-Academy/2026_Tahakom_MLOps/blob/main/Code/labs/C06.2-multicamera-capacity/README.md"
+  ],
+  [
+    "assets",
+    "validated through Library/repository tools",
+    "https://github.com/KAUST-Academy/2026_Tahakom_MLOps/blob/main/Code/scripts/fetch_assets.py"
+  ]
+]

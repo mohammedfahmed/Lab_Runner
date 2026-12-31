@@ -1,71 +1,49 @@
-# Validation — runner v3.0
+# Validation — runner v3.1
 
-Checked 1 January 2027 against:
+Checked 1 January 2027 against course repository v6.4:
 https://github.com/KAUST-Academy/2026_Tahakom_MLOps
 
-Observed HEAD: `5f09b7f0bab44a9d4f12bcf98abb1e9b8b152b1d`.
-The standalone runner version is 3.0; the course repository remains v6.4. No
-upstream repository source files or course slide/lab PDFs were changed.
+The standalone runner is v3.1. Course sources, teaching slides and lab PDFs
+are not modified by this package.
 
 ## Executed checks
 
-- **56 tests passed**: the original 23 controller/workflow tests and 33 additional
-  installer/configuration/runtime-discovery tests. They use private temporary
-  files and synthetic commands, not the full course workloads.
-- All **114 original workflow recipes** pass Bash syntax checks. The K3s GPU
-  platform adapter and launcher also pass Bash syntax checks. The controller,
-  setup module, Python bootstrap and tests compile.
-- The plan retains all **20 required labs and 3 extensions**, dependency ordering
-  and final evidence gates. Plan/setup-plan modes perform no probes or installs.
-- **16 real publisher downloads were checksum-verified and executed for version
-  checks**, all returning 0: kind, yq, Trivy, cosign, crane, Kyverno, chart-testing,
-  Argo CD, Argo Rollouts kubectl plugin, k6, act, kubectl, Helm, Terraform, K3s and
-  uv. This ran on Linux amd64. Arm64 asset naming was checked against publisher
-  metadata; Arm64 binaries were not executed.
-- Git connectivity succeeded with TLS verification enabled. This build host
-  supplies a trusted proxy CA through SSL_CERT_FILE; the runner shares an explicit
-  trust bundle with Git and pip when those tools have no setting of their own.
-  Certificate verification remains enabled.
+- 82 automated tests passed, covering the original controller/setup suite and
+  per-lab selection, transitive dependencies, scoped regression tests, scoped
+  controller verification, configuration, CUDA image tags and CPU-worker setup.
+- A synthetic single-command integration exercises argument parsing, guided
+  preparation, real local shell execution, reporting and exit status. Host
+  installation and GPU/platform operations are mocked in this test.
+- Read-only CLI plan generation succeeds for all 23 lab IDs. The default all-lab
+  plan preserves all 114 original workflow step IDs. All augmented shell recipes
+  and platform adapters pass Bash syntax checks; Python modules compile.
+- Selection tests ensure prerequisite-only work cannot claim full completion of
+  another lab, and a failed prerequisite blocks its dependent target.
+- Docker Hub returned HTTP 200 for the amd64 CUDA probe image
+  nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04 and the CPU agent image
+  rancher/k3s:v1.34.1-k3s1. Images were checked through publisher metadata;
+  this is not a GPU execution test.
+- The eight-page PDF was rendered and visually reviewed. All 23 lab commands,
+  page boundaries, metadata, clickable links and shell snippets were checked.
 
-Evidence is in `validation-v3/controller-tests.log`, `download-smoke.json`,
-`git-connectivity.json`, `setup-plan.json`, the course version snapshot and the
-read-only plan reports. The original workflow builder is unchanged from v2.0;
-VM-specific platform/X1 adapters are injected at setup and recorded in the plan.
+Evidence is in validation-v3.1/. Earlier v3.0 publisher CLI download smoke checks
+are not claimed as newly executed v3.1 checks.
 
-## Added test coverage
+## Runtime limits
 
-Atomic 0600 config writes and preservation after write failure; symlink rejection;
-preservation of config/overrides; safe version parsing; HTTPS and SHA256 checks;
-retention of the old binary after a bad download; archive reading without path
-extraction; cache tamper detection and receipt retention; independent tool
-installation after a failure; course version precedence; complete input inventory;
-wizard persistence; inherited endpoints; noninteractive missing inputs; closed
-input recovery; point-of-use evidence prompts; explicit cluster/context selection;
-retention of unrecognized kind clusters; read-only CLI modes; default guided
-entry; prepare-to-execute flow; large Kubernetes JSON; exclusion of simulated GPU
-advertisements; container checks before system changes; partial container mode
-without nested Docker installation; K3s container rejection; GPU VM selection;
-K3s bootstrap syntax/driver preservation; and explicit CA configuration reuse.
+This build host is not the target Vast.ai VM. Fresh Ubuntu apt/Docker/systemd
+provisioning, native K3s with its Docker CPU agent, GPU Operator, registry wiring,
+CUDA execution and all real course workloads have not been validated end to end
+on the user's two RTX 4090 VM. In particular, TensorRT, DeepStream, multi-GPU
+training/serving, GitOps/signing and live reliability exercises need actual
+assets, services, identities and observations. Review decisions and evidence
+cannot be generated by the installer.
 
-## What remains unvalidated
+The CPU-agent command is based on the official K3s Docker agent deployment model.
+It uses a private token file and an owned Docker network/container; its command,
+ownership checks and readiness flow are tested with synthetic platform results.
+Real node registration and GPU/CPU scheduling must be confirmed on the VM.
 
-This build host is not the user's Vast VM and does not supply the target two-GPU
-Docker/Kubernetes environment. The following were **not executed end to end**:
-
-- Apt/Docker/systemd provisioning on a fresh Ubuntu 22.04 or 24.04 VM.
-- Managed Python download on Ubuntu 22.04 (uv itself was downloaded and run).
-- Native K3s installation, GPU Operator, registry integration, CUDA execution,
-  and the X1 secondary kind sandbox on Vast.
-- Complete course dependency installation and all 114 lab commands.
-- TensorRT, DeepStream/PeopleNet, multi-GPU serving/training, live alert/canary
-  experiments and the disrupted 30-minute capstone soak.
-
-A regular Vast base-image container cannot supply the full nested Docker/Kubernetes
-host environment. Full setup stops and points to the VM guide. `--cluster none`
-is explicitly partial and cannot count as full completion.
-
-Real GPU execution, platform integration and full lab acceptance must be established
-on the prepared rented VM using actual models, services, credentials, assets,
-reviewer decisions and observation receipts. Structural receipt checks do not
-authenticate authors or independently establish provenance. Unavailable steps
-remain missing, blocked, failed or skipped in the reports.
+Missing, blocked, failed and skipped work remains explicit in reports. A regular
+Vast base-image container cannot provide the full VM environment. --cluster none
+is partial. No test result here certifies completion of the actual course labs.

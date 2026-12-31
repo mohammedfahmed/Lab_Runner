@@ -4,7 +4,7 @@ set -euo pipefail
 TASK_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd -- "$TASK_DIR"
 for TASK_ARG in "$@"; do
-  if [[ "$TASK_ARG" == --setup-plan || "$TASK_ARG" == --plan ]]; then
+  if [[ "$TASK_ARG" == --setup-plan || "$TASK_ARG" == --plan || "$TASK_ARG" == --list-labs ]]; then
     if ! command -v python3 >/dev/null 2>&1; then
       echo 'Python is required to display the plan. No packages were installed.' >&2
       exit 1

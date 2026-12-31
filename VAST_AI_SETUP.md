@@ -25,13 +25,13 @@ documentation below rather than older FAQs that describe only Docker instances.
 ## Run one command
 
 ```bash
-bash start.sh --cluster k3s
+bash start.sh --lab C01.1 --cluster k3s
 ```
 
 The launcher bootstraps a private Python 3.12 when needed, installs Ubuntu system
 dependencies and verified CLI tools, guides configuration, creates the dedicated
-GPU cluster and registry, installs the Python environments, and starts all 23 lab
-workflows. Installation needs root or sudo access. The host NVIDIA driver must
+GPU cluster and registry, installs the Python environments, and starts Lab C01.1 and its required setup/prerequisite
+steps. Installation needs root or sudo access. The host NVIDIA driver must
 already work; the minimum comes from the course version matrix. The launcher
 offers Container Toolkit setup and preserves the rental's existing GPU driver.
 
@@ -61,6 +61,9 @@ Copy the result directory off the rental before deleting it.
 `docker pull vastai/base-image:cuda-13.4.2-auto` downloads the image on a machine
 with Docker. In Vast's regular template, this is the instance itself. It does not
 grant a nested Docker daemon or turn the instance into a VM.
+
+Use `--lab C05.1`, or any other listed ID, for another lab. Use `--lab all` for
+the whole course. List IDs with `bash start.sh --list-labs`.
 
 The launcher detects this condition and points to the VM guide. To explicitly run
 only available local work in a regular Ubuntu container, use:

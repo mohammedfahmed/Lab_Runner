@@ -25,6 +25,7 @@ import sys
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
+from lab_selection import dependency_graph, select_workflow, normalized_labs, scope_needs, regression_nodes, platform_components
 
 DEFAULT_REPO = "https://github.com/KAUST-Academy/2026_Tahakom_MLOps.git"
 
@@ -244,7 +245,10 @@ class Runner:
         self.cmd("SETUP", "environment", "scripts/check_env.py")
         # Feast must be built BEFORE pytest collection; its test checks this exact path.
         feast = self.code / ".venv-feast/bin/python"
-        if self.args.no_feast:
+        needs_feast = not hasattr(self, 'workflow') or scope_needs(self.workflow)['feast']
+        if not needs_feast:
+            self.meta['feast_environment'] = 'Not needed for the requested labs/prerequisites'
+        elif self.args.no_feast:
             self.blocked("C02.1", "Feast-environment", "Disabled with --no-feast; parity test will be skipped.")
         elif self.run("create-Feast-venv", [sys.executable, "-m", "venv", feast.parent.parent], lab="C02.1"):
             self.run("install-Feast", [feast, "-m", "pip", "install", "-r", "requirements/feast.txt", "-e", "."],
@@ -259,8 +263,15 @@ class Runner:
         if not files:
             self.blocked("TESTS", "discover-tests", "No tests/test_*.py files found.")
         for file in files:
+            test_targets = [str(file)]
+            if hasattr(self, 'target_labs') and len(self.target_labs) < len(LABS):
+                active_labs = {s['lab'] for s in self.workflow if s['lab'] != 'PLATFORM'}
+                nodes = regression_nodes(file.read_text(), active_labs, LABS)
+                if not nodes:
+                    continue
+                test_targets = [str(file) + '::' + node for node in nodes]
             xml = self.out / "junit" / (file.stem + ".xml")
-            ok = self.run(file.stem, [self.py, "-m", "pytest", str(file), "-m", "not gpu",
+            ok = self.run(file.stem, [self.py, "-m", "pytest", *test_targets, "-m", "not gpu",
                                     "--junitxml", xml, "-o", "addopts=", "-ra", "--tb=short",
                                     "--basetemp", self.out / "pytest-tmp" / file.stem], self.code, lab="TESTS")
             try:
@@ -489,7 +500,8 @@ class EndToEndRunner(Runner):
         if reserved & self.values.keys():
             raise ValueError("Configuration cannot override controller paths or credentials routing: " + ", ".join(sorted(reserved & self.values.keys())))
         super().__init__(args, out)
-        self.meta.update({"runner_version": "3.0", "profile": args.route,
+        self.target_labs = normalized_labs(getattr(args, 'lab', None), [row[0] for row in LABS])
+        self.meta.update({"runner_version": "3.1", "profile": args.route,
                           "scope": "End-to-end execution plan for all 20 required labs and 3 extensions. Completion requires successful selected steps and evidence checks; unavailable steps remain visible."})
         self.env.pop("CUDA_VISIBLE_DEVICES", None)
         self.env.update(self.values)
@@ -517,6 +529,14 @@ class EndToEndRunner(Runner):
                 if "requires" in replacement:
                     s["requires"] = list(replacement["requires"])
                 s["site_override"] = True
+        self.workflow = select_workflow(dependency_graph(self.workflow), self.target_labs)
+        self.scope = scope_needs(self.workflow)
+        self.env['RUNNER_PLATFORM_COMPONENTS'] = platform_components(self.scope['lab_ids'], len(self.target_labs) == len(LABS))
+        self.env['RUNNER_VERIFY_PLATFORM'] = str(Path(__file__).resolve().with_name('verify_platform.py'))
+        self.meta.update({'requested_labs': self.target_labs,
+                          'prerequisite_steps': [s['id'] for s in self.workflow if s['selection_role'] == 'prerequisite'],
+                          'planned_steps': len(self.workflow),
+                          'scope': 'Requested labs: ' + ', '.join(self.target_labs) + '. Only their setup and transitive prerequisite steps are included. Lab completion requires all selected checks and actual evidence.'})
 
     def probe(self, argv, timeout=15):
         try:
@@ -535,6 +555,8 @@ class EndToEndRunner(Runner):
         self.capabilities["docker"] = self.probe(["docker", "info", "--format", "{{json .ServerVersion}}"])
         self.capabilities["local_gpu"] = self.probe(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"])
         context = self.args.kube_context or self.config.get("kube_context")
+        if hasattr(self, 'scope') and not self.scope['cluster']:
+            context = None
         self.context = context
         if context:
             # Copy credentials to a private per-run kubeconfig. Commands that
@@ -656,6 +678,9 @@ class EndToEndRunner(Runner):
                 continue
             missing = self.prerequisites(spec)
             dependencies = [d for d in spec.get("deps", []) if self.workflow_results.get(d, {}).get("status") != "PASSED"]
+            for group in spec.get('needs_one', []):
+                if not any(self.workflow_results.get(d, {}).get('status') == 'PASSED' for d in group):
+                    dependencies.append('one of (' + ', '.join(group) + ')')
             if missing and not dependencies and getattr(self.args, "assistant", None):
                 self.args.assistant.resolve_step_inputs(self, spec, missing)
                 missing = self.prerequisites(spec)
@@ -688,6 +713,8 @@ class EndToEndRunner(Runner):
         rows = []
         for lab, title, folder, patterns, remaining in LABS:
             specs = [s for s in getattr(self, "workflow", []) if s["lab"] == lab]
+            if len(self.target_labs) < len(LABS) and lab not in self.target_labs and not specs:
+                continue
             results = [self.workflow_results.get(s["id"], {"status": "PENDING", "label": s["id"]}) for s in specs]
             selected_required = [self.workflow_results.get(s["id"], {"status": "PENDING"}) for s in specs if s.get("required", True) and self.selected(s)]
             tests = [c for c in self.cases if any(p in c["name"] for p in patterns)]
@@ -696,7 +723,8 @@ class EndToEndRunner(Runner):
             complete = bool(selected_required) and all(r["status"] == "PASSED" for r in selected_required)
             status = "FAILED" if failed else "PASSED" if complete else "PARTIAL" if any(r["status"] == "PASSED" for r in results + tests) else "BLOCKED"
             rows.append({"lab": lab, "title": title, "automated_status": status,
-                         "full_lab_status": "COMPLETED_SELECTED_ROUTE" if complete and not failed else "INCOMPLETE",
+                         "full_lab_status": "PREREQUISITE_ONLY" if lab not in self.target_labs else "COMPLETED_SELECTED_ROUTE" if complete and not failed else "INCOMPLETE",
+                         "selection_role": "requested" if lab in self.target_labs else "prerequisite",
                          "test_counts": dict(Counter(c["status"] for c in tests)), "test_results": tests,
                          "step_counts": dict(Counter(r["status"] for r in results)), "steps": [s["id"] for s in specs],
                          "remaining": [r["label"] for r in results if r["status"] not in {"PASSED", "SKIPPED"}],
@@ -903,9 +931,15 @@ emit GPU_PYTHON "$CODE/.venv-gpu/bin/python"
 
     add("PLATFORM", "bootstrap", r'''
 if [[ "${INSTALL_PLATFORM:-0}" == 1 ]]; then
-  if [[ "${CLUSTER_HAS_GPU:-0}" == 1 ]]; then bash platform/bootstrap.sh; else bash platform/bootstrap.sh --cpu; fi
+  FILTER=()
+  [[ -z "${RUNNER_PLATFORM_COMPONENTS:-}" ]] || FILTER=(--only "$RUNNER_PLATFORM_COMPONENTS")
+  if [[ "${CLUSTER_HAS_GPU:-0}" == 1 ]]; then bash platform/bootstrap.sh "${FILTER[@]}"; else bash platform/bootstrap.sh --cpu "${FILTER[@]}"; fi
 fi
-bash platform/verify-platform.sh
+if [[ -n "${RUNNER_PLATFORM_COMPONENTS:-}" ]]; then
+  python "$RUNNER_VERIFY_PLATFORM" --components "$RUNNER_PLATFORM_COMPONENTS"
+else
+  bash platform/verify-platform.sh
+fi
 ''', [*kube, "tool:helm"], cwd="", timeout=3600)
     add("PLATFORM", "course-image", r'''
 if [[ -n "${COURSE_IMAGE:-}" ]]; then docker buildx imagetools inspect "$COURSE_IMAGE"; else
@@ -1962,6 +1996,8 @@ else:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Clone and execute the 23 Tahakom MLOps lab workflows, selecting available CPU/GPU and Kubernetes paths.")
+    ap.add_argument('--lab', action='append', type=str.upper, choices=['ALL'] + [row[0] for row in LABS], help='Run one lab plus its setup/prerequisites; repeat to select several. Default: all.')
+    ap.add_argument('--list-labs', action='store_true', help='List all lab IDs without probing or installing anything')
     ap.add_argument("--repo-url", default=DEFAULT_REPO)
     ap.add_argument("--ref", help="Branch/tag; omit for repository default")
     ap.add_argument("--work-dir", type=Path, default=Path("tahakom-lab-runs"))
@@ -1982,9 +2018,18 @@ def main(argv=None):
     ap.add_argument("--cluster", choices=["kind", "k3s", "existing", "none"], help="Local kind CPU lab, native K3s GPU cluster on a VM, existing context, or available local steps")
     ap.add_argument("--edit-config", action="store_true", help="Review configured inputs again in the wizard")
     args = ap.parse_args(argv)
+    try:
+        targets = normalized_labs(args.lab, [row[0] for row in LABS])
+    except ValueError as exc:
+        ap.error(str(exc))
+    if args.list_labs:
+        for lab, title, *_ in LABS:
+            print(f'{lab:7} {title}')
+        return 0
+    args.scope_plan = scope_needs(select_workflow(dependency_graph(build_workflow()), targets))
     if args.setup_plan:
         from setup_labs import setup_plan
-        print(json.dumps(setup_plan(), indent=2))
+        print(json.dumps(setup_plan(args.scope_plan), indent=2))
         return 0
     if args.config is None and not args.plan and Path("lab_config.json").is_file():
         args.config = Path("lab_config.json")
@@ -2072,7 +2117,7 @@ def main(argv=None):
             incomplete = {"MISSING_PREREQUISITE", "BLOCKED", "READY", "PLANNED", "PENDING"}
             if any(s["status"] in incomplete for s in r.steps): code = 2
             elif any(c["status"] == "SKIPPED" for c in r.cases): code = 2
-            elif not args.preflight_only and not args.tests_only and any(l["full_lab_status"] != "COMPLETED_SELECTED_ROUTE" for l in r.summaries()): code = 2
+            elif not args.preflight_only and not args.tests_only and any(l["full_lab_status"] != "COMPLETED_SELECTED_ROUTE" for l in r.summaries() if l.get('selection_role', 'requested') == 'requested'): code = 2
             elif args.strict and any(s["status"] == "SKIPPED" for s in r.steps): code = 2
             elif args.tests_only: code = 2
         r.meta.update({"finished_utc": utc(), "exit_code": code, "interrupted": r.interrupted})

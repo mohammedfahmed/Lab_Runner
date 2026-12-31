@@ -1,4 +1,4 @@
-# Tahakom MLOps end-to-end lab runner — v3.0
+# Tahakom MLOps end-to-end lab runner — v3.1
 
 The standalone `run_labs.py` now contains **114 explicit workflow steps covering
 all 20 required labs and 3 extensions**, alongside the complete repository CPU
@@ -12,6 +12,56 @@ including its final evidence check, has passed. Unrun routes remain visible.
 Reviewer decisions, approved assets and some site-specific observation receipts
 are inputs; absent inputs produce `MISSING_PREREQUISITE`, not fabricated evidence.
 This runner does not replace instructor assessment.
+
+## Run one lab with setup and prerequisites
+
+```bash
+# List all 23 valid IDs without installation or probes.
+bash start.sh --list-labs
+
+# Lab 1: install what it needs, configure its sandbox, then run its exercises.
+bash start.sh --lab C01.1 --cluster k3s
+
+# Any other lab; reuse saved setup answers and the dedicated VM cluster as needed.
+bash start.sh --lab C05.1
+bash start.sh --lab X1
+
+# Select several labs in a single run.
+bash start.sh --lab C01.1 --lab C01.2 --cluster k3s
+
+# Inspect the exact lab/dependency plan without running anything.
+bash start.sh --lab C05.1 --plan
+
+# Correct previously saved answers.
+bash start.sh --lab C01.1 --cluster k3s --edit-config
+
+# Explicit all-lab run (omitting --lab also selects all).
+bash start.sh --lab all --cluster k3s
+```
+
+Python 3.11/3.12 users can use `python3 run_labs.py` with the same flags. The shell
+launcher bootstraps a private Python when needed, including on Ubuntu 22.04.
+
+A selected lab runs all of its route-appropriate exercises and final evidence
+check. The planner also includes transitive prerequisite *steps*: for example,
+C05.1 needs C03.1 training/HPO/export to create its model. It does not run every
+exercise or assessment of that prerequisite lab. Dependencies are labelled
+`prerequisite` in plan/report JSON; their lab rows say `PREREQUISITE_ONLY`, never
+claiming complete delivery of that other lab. Failed or missing prerequisite
+steps block their consumers. CPU/GPU runtime alternatives need one successful
+selected implementation.
+
+Host CLI installs, platform checks, Feast setup, configuration prompts and CPU
+regression nodes are scoped to the requested labs and their prerequisites. A
+mixed CPU test file can supply selected test nodes without running its other
+labs. Empty coverage is not claimed as a test pass. A new timestamped course
+checkout is created on each run; setup cache/answers and the dedicated cluster
+are reused. This is not mid-experiment resumption.
+
+The corrected native GPU setup probe uses a complete course image tag such as
+`nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04`. The course stays v6.4; the runner is
+v3.1. Real GPU/SDK assets, reviewed decisions and site service inputs still need
+the actual values described by the wizard and course lab guide.
 
 ## One command
 
@@ -81,8 +131,8 @@ bash start.sh --cluster k3s
 ```
 
 This installs a pinned K3s release in the course's Kubernetes minor, creates a
-single-node GPU cluster with a private kubeconfig and local registry, then installs
-the course platform. The host NVIDIA runtime is used; the GPU Operator is configured
+GPU server and a CPU worker inside the VM with a private kubeconfig and local registry, then installs
+the course platform. The native GPU server is joined by a CPU worker container so GPU taints do not block ordinary CPU pods. The host NVIDIA runtime is used; the GPU Operator is configured
 to keep the existing driver and host toolkit. After platform installation, the
 runner probes again for advertised GPUs. Actual GPU workflow execution remains the
 proof that CUDA is usable. The X1 mirror exercise provisions a separate small kind
