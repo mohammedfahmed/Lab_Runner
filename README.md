@@ -1,4 +1,4 @@
-# Tahakom MLOps end-to-end lab runner — v2.0
+# Tahakom MLOps end-to-end lab runner — v3.0
 
 The standalone `run_labs.py` now contains **114 explicit workflow steps covering
 all 20 required labs and 3 extensions**, alongside the complete repository CPU
@@ -13,51 +13,173 @@ Reviewer decisions, approved assets and some site-specific observation receipts
 are inputs; absent inputs produce `MISSING_PREREQUISITE`, not fabricated evidence.
 This runner does not replace instructor assessment.
 
-## Start
+## One command
 
-Use Python 3.11+ (3.12 recommended), Git and Bash on Linux, macOS or Ubuntu in
-Windows WSL2. For the complete GPU stack, use the course's Linux GPU workstation
-or sandbox. The controller itself uses only the Python standard library.
+Extract the ZIP, open Ubuntu 22.04+ (including Ubuntu in Windows WSL2, or an Ubuntu Vast VM), and change
+into `Tahakom_Lab_Runner`. Run:
 
 ```bash
-# See every step without cloning, probing services or executing lab commands.
-python3 run_labs.py --plan
-
-# Inventory tools, hardware, inputs and a selected cluster; no lab code executes.
-python3 run_labs.py --preflight-only --config lab_config.json --kube-context YOUR_LAB_CONTEXT
-
-# Execute all selected lab workflows, including available GPU and Kubernetes paths.
-python3 run_labs.py --config lab_config.json --kube-context YOUR_LAB_CONTEXT
-
-# Execute without a Kubernetes context; cluster steps will be reported as missing.
-python3 run_labs.py --config lab_config.json
+python3 run_labs.py
 ```
 
-Copy `lab_config.example.json` to `lab_config.json` and set the values you have.
-Empty values are treated as missing. Values may also be exported in the shell.
-The script uses your normal Git credentials; no GitHub CLI or token is needed to
-clone a public repository. It leaves TLS certificate verification enabled.
+The recommended launcher also bootstraps a private Python 3.12 when the installed
+Python is outside the course-tested 3.11–3.12 range (including Ubuntu 22.04):
 
-**Select a dedicated lab Kubernetes context.** The workflows modify the course's
-fixed namespaces (`team-a`, `team-b`, `team-a-staging`, etc.), quotas, controllers,
-GitOps applications and serving releases, and run controlled failure drills.
-Do not select a production cluster. The runner copies the chosen kubeconfig to a
-private per-run file so namespace/context changes do not edit your original file.
-The private copy still contains credentials: keep the result folder private.
+```bash
+bash start.sh
+```
 
-The runner clones into a fresh timestamped run folder, installs the course CPU
-dependencies in `Code/.venv`, installs Feast separately, and creates the extra GPU
-environment/container when a local NVIDIA device is detected. It does not install
-system tools or create paid cloud infrastructure. If `INSTALL_PLATFORM` is `1`,
-it runs the repository platform bootstrap on the selected existing cluster;
-otherwise, it verifies the existing platform. The CPU kind route needs the
-repository's fake-GPU capacity setup for its placement exercises.
+Enter your Ubuntu sudo password when the package manager needs it. The command:
 
-GPU lab images, models and mirrors can use substantial space. Follow the course
-hardware sizing and allow roughly 100 GB free disk for a full delivery, more for
-additional models. A complete run can take several hours. The capstone acceptance
-soak remains **30 minutes at 50 requests/second** with an observed replica deletion
-and a distinct Ready replacement; it is not shortened for convenience.
+1. Installs Ubuntu build/system prerequisites, Git, Bash, jq, kcat and gettext.
+2. Uses an existing working Docker installation, or installs Docker Engine,
+   buildx and Compose from Docker's Ubuntu repository. It starts the native
+   service when appropriate and applies Docker group access in the same invocation.
+3. Clones the course `Code/` and root files, reads its version matrix, and installs
+   kind, kubectl, Helm 3, mikefarah yq, Terraform, Trivy, cosign, crane, Kyverno CLI,
+   chart-testing, Argo CD CLI, the Argo Rollouts kubectl plugin, k6 and act.
+4. Offers a local K3s GPU cluster on a VM, a dedicated local kind scheduling sandbox,
+   an existing dedicated lab context, or available local-only execution. The local sandbox configures the course registry
+   and simulated GPU capacity for scheduling lessons. It has no real CUDA devices.
+5. Guides you through missing environment inputs, explains which lab needs each,
+   and saves answers in `lab_config.json` with mode 0600. Existing values and
+   site overrides are preserved. You can defer inputs you do not have yet.
+6. Installs the CPU, Feast and selected GPU Python environments using the course
+   requirements; executes the complete CPU test suite; then runs all 114 workflow
+   steps across the 20 labs and 3 extensions, including platform bootstrap.
+7. Prompts again at the point of use for missing experiment/review files when
+   their preceding executable steps have succeeded, and writes the lab reports.
+
+`bash start.sh` and `python3 run_labs.py` enter the same workflow. The Python
+controller and setup module themselves use only the standard library. Automatic
+host installation targets Ubuntu 22.04+ on amd64/arm64; a prepared Linux/macOS
+host can use `--no-setup`. On Windows, run in Ubuntu/WSL2, not PowerShell or CMD.
+WSL2 itself must already be installed. Docker Desktop's Ubuntu integration can
+supply Docker instead of installing a native engine.
+
+## Running on Vast.ai
+
+For the full course, select a **VM template** with SSH access. A regular Vast Docker
+instance, including `vastai/base-image:cuda-13.4.2-auto`, does not supply the nested
+Docker/Kubernetes host environment. The launcher detects container indicators and
+stops with the VM selection guide before attempting to install a Docker daemon.
+You can explicitly choose `--cluster none` for partial local execution; that leaves
+Docker and cluster workflows incomplete.
+
+Use the included `VAST_AI_SETUP.md` for the step-by-step rental and launch guide.
+A recommended full-delivery allocation is two RTX 4090s, 16+ vCPUs, 64–128+ GB RAM,
+and **200 GB disk**. These are planning recommendations, not proof that every model
+or workload fits. In your screenshot 48 GB is the combined capacity of two GPUs;
+a single GPU has 24 GB. Models that exceed one GPU need supported sharding or
+smaller/quantized variants. The reported driver CUDA capability is not the installed
+toolkit version.
+
+On a fresh dedicated VM, extract the ZIP and run:
+
+```bash
+bash start.sh --cluster k3s
+```
+
+This installs a pinned K3s release in the course's Kubernetes minor, creates a
+single-node GPU cluster with a private kubeconfig and local registry, then installs
+the course platform. The host NVIDIA runtime is used; the GPU Operator is configured
+to keep the existing driver and host toolkit. After platform installation, the
+runner probes again for advertised GPUs. Actual GPU workflow execution remains the
+proof that CUDA is usable. The X1 mirror exercise provisions a separate small kind
+sandbox, preserving the primary GPU context.
+
+K3s provisioning writes a dedicated `tahakom-k3s` systemd service and retains its
+cluster data and registry volume for inspection. It refuses to overwrite an existing
+unrecognized K3s installation; use `--cluster existing` for that case. The provisioning
+path is covered by controller tests and static checks; this package has not been
+certified by running the complete stack on your rented Vast machine.
+
+## What the wizard needs from you
+
+A complete delivery still requires real GPU hardware and compatible host drivers
+for GPU routes, staged vendor SDK/model/video assets, reachable services, and
+actual instructor reviews and observation receipts. The setup does not replace
+host GPU drivers or invent these inputs. With a local GPU it offers NVIDIA
+Container Toolkit installation (which restarts Docker) and asks for a staged
+TensorRT `trtexec` executable when missing. DeepStream/PeopleNet assets and a
+prepared DeepStream container/pod remain site inputs.
+
+For real LLM work, choose an existing OpenAI-compatible endpoint or supply the
+absolute path to an existing GGUF model. For GGUF, the setup builds a CPU
+`llama-server`; model downloads and their licenses remain your choice. The
+controller can start a local real-model server for workflows that use LLM_URL.
+The CPU prefix-cache comparison specifically needs a GGUF model and llama-server.
+Supplying a remote LLM endpoint alone does not satisfy that separate experiment.
+
+The course platform installs the pinned controllers and shared services. A
+site-specific Kafka advertised listener, the capstone endpoint/deployment,
+GitOps checkout, signing identity and reviewed evidence still need your actual
+values. Read the per-input descriptions rather than entering example values.
+Authentication uses normal Git, Docker and kubeconfig credentials; passwords are
+not requested or embedded by the wizard.
+
+Missing inputs appear as `MISSING_PREREQUISITE`, and dependent steps as `BLOCKED`.
+Independent work continues. A successful setup or CPU test run does not certify
+that all labs passed. The final report retains every unfinished step.
+
+## Saved setup and repeat runs
+
+The private `.tahakom-runner/` directory holds the verified tool cache, installation
+receipts, a private kubeconfig, `setup.log`, `setup-inputs.md` and setup readiness
+reports (`setup-report.json` / `setup-report.md`). CLI binaries are installed here
+rather than replacing system-wide executables. Ubuntu packages and Docker are
+system packages. Downloaded release binaries are checked against publisher
+SHA256 before installation; cached binaries are checked again before reuse.
+Component CLIs use the course version matrix where it specifies them. Other
+bootstrap pins are explicit in `setup_labs.py` and the installed versions are
+recorded. Publisher download/API failures are reported rather than bypassing
+certificate or checksum verification.
+
+Run the same command again after fixing an input. It reuses verified CLI downloads
+and saved answers, keeps the lab cluster for inspection, and creates a fresh course
+checkout and lab run. This is **setup reuse, not a mid-experiment resume**.
+
+```bash
+# Review existing answers rather than keeping them automatically.
+python3 run_labs.py --edit-config
+
+# Use your dedicated lab GPU cluster.
+python3 run_labs.py --cluster existing --kube-context YOUR_LAB_CONTEXT
+
+# CPU route on the managed local kind cluster.
+python3 run_labs.py --cluster kind --route cpu
+
+# Unattended run with already supplied configuration; nothing is fabricated.
+python3 run_labs.py --non-interactive --cluster kind --config lab_config.json
+
+# Use a prepared host without installer/wizard (the v2 execution behavior).
+python3 run_labs.py --no-setup --config lab_config.json --kube-context YOUR_LAB_CONTEXT
+
+# Print installer scope without probing, installing or changing anything.
+python3 run_labs.py --setup-plan
+
+# Inspect exact lab steps without cloning, probing or executing lab commands.
+python3 run_labs.py --plan
+
+# Readiness checks only; this does not install tools or execute the labs.
+python3 run_labs.py --preflight-only --config lab_config.json --kube-context YOUR_LAB_CONTEXT
+```
+
+An unattended first run needs `--cluster` to select a sandbox; otherwise it uses
+local-only execution and leaves cluster steps incomplete. An existing unrecognized
+kind cluster named `mlops` requires interactive selection before it is dedicated
+to the course. Provision once interactively before unattended reuse.
+
+**Use a dedicated lab Kubernetes context.** Workflows modify the course namespaces
+(`team-a`, `team-b`, `team-a-staging`, etc.), controllers, quotas and serving releases,
+run failure drills, and can push a revert in the configured dedicated GitOps repo.
+The original kubeconfig/current context is preserved using private copies. Keep
+result folders private because they contain lab credentials and logs.
+
+Allow roughly 100 GB free disk for a full course delivery (more for extra models),
+at least the course's Docker CPU/RAM allocation for kind, and several hours. The
+capstone's real acceptance soak remains 30 minutes at 50 requests/second with an
+observed replica deletion and a distinct Ready replacement.
 
 ## Lab coverage
 
@@ -97,7 +219,7 @@ advertised resources (which can be simulated on kind).
 
 ## Configuration
 
-Start with preflight. Its report lists the exact missing tools and values per step.
+The wizard saves your configuration. Preflight can independently list missing tools and values per step.
 Common inputs are:
 
 - `REGISTRY`, or existing `COURSE_IMAGE` / `COURSE_GPU_IMAGE` digest references.

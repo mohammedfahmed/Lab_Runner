@@ -1,3 +1,0 @@
-{"command": ["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", "--", "https://github.com/KAUST-Academy/2026_Tahakom_MLOps.git", "/workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/live/run-20261231T211659-402338Z/repository"], "cwd": "/workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/live/run-20261231T211659-402338Z", "expected_exit_codes": [0]}
-Cloning into '/workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/live/run-20261231T211659-402338Z/repository'...
-fatal: unable to access 'https://github.com/KAUST-Academy/2026_Tahakom_MLOps.git/': SSL certificate problem: self-signed certificate in certificate chain

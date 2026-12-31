@@ -1,49 +1,71 @@
-# Validation — runner v2.0
+# Validation — runner v3.0
 
-Reviewed on 31 December 2026 against repository identifier
-`5f09b7f0bab44a9d4f12bcf98abb1e9b8b152b1d`:
+Checked 1 January 2027 against:
 https://github.com/KAUST-Academy/2026_Tahakom_MLOps
 
-The repository was inspected through the connected GitHub tools. Its lab READMEs,
-test suite, workflow, requirements, manifests and relevant command implementations
-were used to build the versioned execution plan. Source files are not modified in
-the GitHub repository by this delivery.
+Observed HEAD: `5f09b7f0bab44a9d4f12bcf98abb1e9b8b152b1d`.
+The standalone runner version is 3.0; the course repository remains v6.4. No
+upstream repository source files or course slide/lab PDFs were changed.
 
-## Checks performed
+## Executed checks
 
-- **23 controller tests passed**, covering timeout/descendant cleanup, independent
-  continuation after failure, dependency blocking, missing inputs, all 23 labs,
-  final evidence-gate coverage, topological ordering, route selection, rejection of
-  CPU fallback as GPU success, mock-endpoint rejection, configuration constraints,
-  exact negative-test outcomes, JUnit aggregation, safe HTML output and plan mode.
-- Every one of the **114 shell recipes** passed `bash -n`.
-- The standalone controller, tests and embedded Python helper source compiled.
-- Inspected native Python command interfaces were compared with the lab recipes.
-  This is static validation, not proof that every runtime integration succeeds.
-- An actual **preflight-only run** completed with exit code 2, listing missing
-  tools/services/input files and unselected hardware routes. It included all
-  23 labs and all 114 planned steps.
-- An actual full invocation attempted Git clone. It failed with the environment's
-  `SSL certificate problem: self-signed certificate in certificate chain` and
-  returned exit code 1. It still produced all report formats and accounted for
-  every step (dependent steps blocked; hardware alternatives skipped).
+- **56 tests passed**: the original 23 controller/workflow tests and 33 additional
+  installer/configuration/runtime-discovery tests. They use private temporary
+  files and synthetic commands, not the full course workloads.
+- All **114 original workflow recipes** pass Bash syntax checks. The K3s GPU
+  platform adapter and launcher also pass Bash syntax checks. The controller,
+  setup module, Python bootstrap and tests compile.
+- The plan retains all **20 required labs and 3 extensions**, dependency ordering
+  and final evidence gates. Plan/setup-plan modes perform no probes or installs.
+- **16 real publisher downloads were checksum-verified and executed for version
+  checks**, all returning 0: kind, yq, Trivy, cosign, crane, Kyverno, chart-testing,
+  Argo CD, Argo Rollouts kubectl plugin, k6, act, kubectl, Helm, Terraform, K3s and
+  uv. This ran on Linux amd64. Arm64 asset naming was checked against publisher
+  metadata; Arm64 binaries were not executed.
+- Git connectivity succeeded with TLS verification enabled. This build host
+  supplies a trusted proxy CA through SSL_CERT_FILE; the runner shares an explicit
+  trust bundle with Git and pip when those tools have no setting of their own.
+  Certificate verification remains enabled.
 
-Actual preflight and setup-failure reports are included under `validation-v2/`.
-They intentionally show incomplete labs; none is presented as a successful delivery.
+Evidence is in `validation-v3/controller-tests.log`, `download-smoke.json`,
+`git-connectivity.json`, `setup-plan.json`, the course version snapshot and the
+read-only plan reports. The original workflow builder is unchanged from v2.0;
+VM-specific platform/X1 adapters are injected at setup and recorded in the plan.
 
-## What has not been established here
+## Added test coverage
 
-The course dependency installation and complete course workloads could not run
-because cloning failed. No real CUDA, TensorRT, DeepStream, vLLM, Kubernetes,
-registry, CI, alert, canary or capstone soak execution was validated on this host.
-The controller tests use synthetic commands and input files and do not certify
-those external systems. Run the package on the configured lab sandbox to obtain
-the actual results and investigate errors recorded by that execution.
+Atomic 0600 config writes and preservation after write failure; symlink rejection;
+preservation of config/overrides; safe version parsing; HTTPS and SHA256 checks;
+retention of the old binary after a bad download; archive reading without path
+extraction; cache tamper detection and receipt retention; independent tool
+installation after a failure; course version precedence; complete input inventory;
+wizard persistence; inherited endpoints; noninteractive missing inputs; closed
+input recovery; point-of-use evidence prompts; explicit cluster/context selection;
+retention of unrecognized kind clusters; read-only CLI modes; default guided
+entry; prepare-to-execute flow; large Kubernetes JSON; exclusion of simulated GPU
+advertisements; container checks before system changes; partial container mode
+without nested Docker installation; K3s container rejection; GPU VM selection;
+K3s bootstrap syntax/driver preservation; and explicit CA configuration reuse.
 
-Some site-specific observations and reviewer decisions remain explicit configured
-inputs. Missing or invalid inputs prevent completion; their values are not invented.
-Receipt validation is structural and semantic, not independent authentication.
+## What remains unvalidated
 
-The full run mutates its selected dedicated lab sandbox as described in README.md.
-Cluster resources are retained for review, and abrupt host termination can require
-manual sandbox recovery. Git certificate verification remains enabled.
+This build host is not the user's Vast VM and does not supply the target two-GPU
+Docker/Kubernetes environment. The following were **not executed end to end**:
+
+- Apt/Docker/systemd provisioning on a fresh Ubuntu 22.04 or 24.04 VM.
+- Managed Python download on Ubuntu 22.04 (uv itself was downloaded and run).
+- Native K3s installation, GPU Operator, registry integration, CUDA execution,
+  and the X1 secondary kind sandbox on Vast.
+- Complete course dependency installation and all 114 lab commands.
+- TensorRT, DeepStream/PeopleNet, multi-GPU serving/training, live alert/canary
+  experiments and the disrupted 30-minute capstone soak.
+
+A regular Vast base-image container cannot supply the full nested Docker/Kubernetes
+host environment. Full setup stops and points to the VM guide. `--cluster none`
+is explicitly partial and cannot count as full completion.
+
+Real GPU execution, platform integration and full lab acceptance must be established
+on the prepared rented VM using actual models, services, credentials, assets,
+reviewer decisions and observation receipts. Structural receipt checks do not
+authenticate authors or independently establish provenance. Unavailable steps
+remain missing, blocked, failed or skipped in the reports.

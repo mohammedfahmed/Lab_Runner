@@ -136,6 +136,10 @@ class Runner:
                      "scope": "All 20 required labs and 3 extensions inventoried. Full live lab completion is NOT claimed."}
         self.interrupted = False
         self.env = dict(os.environ)
+        ca = self.env.get("SSL_CERT_FILE") or self.env.get("REQUESTS_CA_BUNDLE")
+        if ca and Path(ca).is_file():
+            self.env.setdefault("GIT_SSL_CAINFO", ca)
+            self.env.setdefault("PIP_CERT", ca)
         # Avoid silently sending lab traffic to services inherited from a shell.
         for key in ("MLFLOW_TRACKING_URI", "MLFLOW_EXPERIMENT_NAME", "MLFLOW_RUN_ID", "MLFLOW_TRACKING_TOKEN",
                     "PGPASSWORD", "KAFKA_BOOTSTRAP", "MODEL_URL", "LLM_URL", "JUDGE_BASE_URL",
@@ -216,6 +220,8 @@ class Runner:
             return False
         sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.repo, text=True).strip()
         self.meta["commit"] = sha
+        if getattr(self.args, "assistant", None):
+            self.args.assistant.prepare(self)
         self.env["PATH"] = str(self.py.parent) + os.pathsep + self.env.get("PATH", "")
         self.env["PYTHONPATH"] = os.pathsep.join([str(self.code / "src"), str(self.code)])
         self.env["MLOPS_EVIDENCE_DIR"] = str(self.out / "evidence")
@@ -483,7 +489,7 @@ class EndToEndRunner(Runner):
         if reserved & self.values.keys():
             raise ValueError("Configuration cannot override controller paths or credentials routing: " + ", ".join(sorted(reserved & self.values.keys())))
         super().__init__(args, out)
-        self.meta.update({"runner_version": "2.0", "profile": args.route,
+        self.meta.update({"runner_version": "3.0", "profile": args.route,
                           "scope": "End-to-end execution plan for all 20 required labs and 3 extensions. Completion requires successful selected steps and evidence checks; unavailable steps remain visible."})
         self.env.pop("CUDA_VISIBLE_DEVICES", None)
         self.env.update(self.values)
@@ -517,7 +523,7 @@ class EndToEndRunner(Runner):
             result = subprocess.run(list(map(str, argv)), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE, text=True, env=self.env, timeout=timeout)
             return {"ok": result.returncode == 0, "returncode": result.returncode,
-                    "stdout": result.stdout[:16000], "stderr": result.stderr[:4000]}
+                    "stdout": result.stdout, "stderr": result.stderr[:4000]}
         except (OSError, subprocess.TimeoutExpired) as exc:
             return {"ok": False, "reason": str(exc)}
 
@@ -538,7 +544,7 @@ class EndToEndRunner(Runner):
                 kubeconfig = self.out / "kubeconfig.private"
                 # Do not truncate a credential document via the report probe.
                 raw = subprocess.check_output(["kubectl", "config", "view", "--raw", "--flatten", "--minify", "--context", context], env=self.env, timeout=15)
-                fd = os.open(kubeconfig, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                fd = os.open(kubeconfig, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(raw)
                 self.env["KUBECONFIG"] = str(kubeconfig)
@@ -553,7 +559,8 @@ class EndToEndRunner(Runner):
         if nodes["ok"]:
             for node in json.loads(nodes["stdout"])["items"]:
                 ready = any(c["type"] == "Ready" and c["status"] == "True" for c in node.get("status", {}).get("conditions", []))
-                if ready and not node.get("spec", {}).get("unschedulable") and int(node["status"].get("allocatable", {}).get("nvidia.com/gpu", "0")):
+                product = node["metadata"].get("labels", {}).get("nvidia.com/gpu.product", "")
+                if ready and not product.upper().startswith("FAKE") and not node.get("spec", {}).get("unschedulable") and int(node["status"].get("allocatable", {}).get("nvidia.com/gpu", "0")):
                     self.capabilities["gpu_nodes"].append({"name": node["metadata"]["name"], "allocatable": node["status"]["allocatable"].get("nvidia.com/gpu"),
                                                          "product": node["metadata"].get("labels", {}).get("nvidia.com/gpu.product", "not labelled")})
         self.capabilities["gpu_note"] = "Advertised GPUs are candidates, not proof of CUDA execution. Probe workloads and every GPU experiment must succeed; fake-GPU kind resources are not treated as measurements."
@@ -649,6 +656,9 @@ class EndToEndRunner(Runner):
                 continue
             missing = self.prerequisites(spec)
             dependencies = [d for d in spec.get("deps", []) if self.workflow_results.get(d, {}).get("status") != "PASSED"]
+            if missing and not dependencies and getattr(self.args, "assistant", None):
+                self.args.assistant.resolve_step_inputs(self, spec, missing)
+                missing = self.prerequisites(spec)
             if missing:
                 self.state(spec, "MISSING_PREREQUISITE", missing + (["Unsuccessful dependencies: " + ", ".join(dependencies)] if dependencies else []))
                 continue
@@ -664,6 +674,9 @@ class EndToEndRunner(Runner):
             row.update({"step_id": spec["id"], "required": spec.get("required", True), "phase": spec.get("phase", "exercise"),
                         "site_override": spec.get("site_override", False)})
             self.workflow_results[spec["id"]] = row
+            if ok and spec["id"] == "PLATFORM.bootstrap":
+                # The newly installed GPU device plugin can now advertise real GPUs.
+                self.discover()
             if spec.get("measurement"):
                 row["measurement"] = spec["measurement"]
             if not ok and self.capabilities.get("kubernetes", {}).get("ok"):
@@ -1962,13 +1975,36 @@ def main(argv=None):
     ap.add_argument("--plan", action="store_true", help="Write the full step plan; no cloning, probing or commands")
     ap.add_argument("--preflight-only", action="store_true", help="Probe local hardware/tools and selected context; do not execute lab commands")
     ap.add_argument("--strict", action="store_true", help="Also return nonzero for every skipped route/optional step")
+    ap.add_argument("--no-setup", action="store_true", help="Use the already prepared host; bypass tool installation and configuration wizard")
+    ap.add_argument("--setup-plan", action="store_true", help="Print the installer plan without downloads, probes, prompts or changes")
+    ap.add_argument("--setup-dir", type=Path, default=Path(".tahakom-runner"), help="Private persistent tool cache and setup reports")
+    ap.add_argument("--non-interactive", action="store_true", help="Use saved configuration without prompting; missing inputs remain incomplete")
+    ap.add_argument("--cluster", choices=["kind", "k3s", "existing", "none"], help="Local kind CPU lab, native K3s GPU cluster on a VM, existing context, or available local steps")
+    ap.add_argument("--edit-config", action="store_true", help="Review configured inputs again in the wizard")
     args = ap.parse_args(argv)
+    if args.setup_plan:
+        from setup_labs import setup_plan
+        print(json.dumps(setup_plan(), indent=2))
+        return 0
+    if args.config is None and not args.plan and Path("lab_config.json").is_file():
+        args.config = Path("lab_config.json")
     if os.name != "posix" or sys.version_info < (3, 11):
         ap.error("Use Python 3.11+ on Linux, macOS or Windows WSL2.")
     if args.timeout <= 0 or args.setup_timeout <= 0:
         ap.error("Timeouts must be positive")
-    if args.config and not args.config.is_file():
+    guided = not (args.no_setup or args.plan or args.preflight_only or args.tests_only)
+    if args.config and not args.config.is_file() and not guided:
         ap.error("Configuration file does not exist")
+    if guided:
+        from setup_labs import Assistant, SetupError
+        try:
+            args.assistant = Assistant(args)
+            args.assistant.initialize()
+        except KeyboardInterrupt:
+            return 130
+        except (OSError, ValueError, SetupError) as exc:
+            print(f"Setup could not finish: {exc}\nFix the reported issue and rerun the same command.", file=sys.stderr)
+            return 1
     out = args.work_dir.expanduser().resolve() / datetime.now(timezone.utc).strftime("run-%Y%m%dT%H%M%S-%fZ")
     out.mkdir(parents=True)
     out.chmod(0o700)
@@ -1985,7 +2021,8 @@ def main(argv=None):
             for spec in r.workflow:
                 r.state(spec, "PLANNED", ["Plan only; no command executed"])
         else:
-            r.discover()
+            if not guided:
+                r.discover()
             if args.preflight_only:
                 r.meta["mode"] = "PREFLIGHT ONLY — no lab code executed"
                 for spec in r.workflow:

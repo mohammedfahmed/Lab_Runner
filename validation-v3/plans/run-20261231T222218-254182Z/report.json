@@ -1,63 +1,19 @@
 {
   "metadata": {
-    "started_utc": "2026-12-31T21:16:58.447296+00:00",
+    "started_utc": "2026-12-31T22:22:18.255111+00:00",
     "repository": "https://github.com/KAUST-Academy/2026_Tahakom_MLOps.git",
     "requested_ref": null,
     "host": "Linux-6.18.64-x86_64-with-glibc2.41",
     "controller_python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
     "profile": "auto",
     "scope": "End-to-end execution plan for all 20 required labs and 3 extensions. Completion requires successful selected steps and evidence checks; unavailable steps remain visible.",
-    "runner_version": "2.0",
-    "kube_context": null,
-    "capability_probe_utc": "2026-12-31T21:16:58.459768+00:00",
-    "mode": "PREFLIGHT ONLY — no lab code executed",
-    "finished_utc": "2026-12-31T21:16:59.092875+00:00",
-    "exit_code": 2,
+    "runner_version": "3.0",
+    "mode": "PLAN ONLY — no probes, setup or lab code executed",
+    "finished_utc": "2026-12-31T22:22:18.898397+00:00",
+    "exit_code": 0,
     "interrupted": false
   },
-  "capabilities": {
-    "tools": {
-      "git": "/usr/local/bin/git",
-      "bash": "/usr/bin/bash",
-      "docker": null,
-      "kind": null,
-      "kubectl": null,
-      "helm": null,
-      "jq": "/usr/bin/jq",
-      "yq": null,
-      "terraform": null,
-      "trivy": null,
-      "cosign": null,
-      "crane": null,
-      "kyverno": null,
-      "ct": null,
-      "argocd": null,
-      "k6": null,
-      "gh": "/usr/bin/gh",
-      "act": null,
-      "llama-server": null,
-      "nvidia-smi": null,
-      "trtexec": null,
-      "dcgmi": null,
-      "deepstream-app": null,
-      "kcat": null,
-      "envsubst": null
-    },
-    "docker": {
-      "ok": false,
-      "reason": "[Errno 2] No such file or directory: 'docker'"
-    },
-    "local_gpu": {
-      "ok": false,
-      "reason": "[Errno 2] No such file or directory: 'nvidia-smi'"
-    },
-    "kubernetes": {
-      "ok": false,
-      "reason": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox."
-    },
-    "gpu_nodes": [],
-    "gpu_note": "Advertised GPUs are candidates, not proof of CUDA execution. Probe workloads and every GPU experiment must succeed; fake-GPU kind resources are not treated as measurements."
-  },
+  "capabilities": {},
   "labs": [
     {
       "lab": "C01.1",
@@ -67,9 +23,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 3,
-        "SKIPPED": 2,
-        "READY": 1
+        "PLANNED": 6
       },
       "steps": [
         "C01.1.cpu-container-runtime",
@@ -81,8 +35,10 @@
       ],
       "remaining": [
         "C01.1.cpu-container-runtime",
+        "C01.1.gpu-container-runtime",
         "C01.1.publish-probe",
         "C01.1.placement-denials-restart",
+        "C01.1.gpu-time-slicing",
         "C01.1.evidence-check"
       ],
       "readme": "Code/labs/C01.1-gpu-container-isolation/README.md"
@@ -95,9 +51,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "READY": 3,
-        "SKIPPED": 1,
-        "MISSING_PREREQUISITE": 1
+        "PLANNED": 5
       },
       "steps": [
         "C01.2.recorded-utilization-showback",
@@ -108,6 +62,7 @@
       ],
       "remaining": [
         "C01.2.recorded-utilization-showback",
+        "C01.2.live-utilization-showback",
         "C01.2.io-and-stall-budget",
         "C01.2.node-remediation",
         "C01.2.evidence-check"
@@ -122,8 +77,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "READY": 3,
-        "MISSING_PREREQUISITE": 4
+        "PLANNED": 7
       },
       "steps": [
         "C02.1.pipeline-retry-cache-repeat",
@@ -153,8 +107,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 2,
-        "READY": 1
+        "PLANNED": 3
       },
       "steps": [
         "C02.2.quarantine-version-restore",
@@ -176,8 +129,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "READY": 3,
-        "SKIPPED": 2
+        "PLANNED": 5
       },
       "steps": [
         "C03.1.distributed-training-and-recovery",
@@ -189,6 +141,8 @@
       "remaining": [
         "C03.1.distributed-training-and-recovery",
         "C03.1.parallel-hpo-confirm-export",
+        "C03.1.gpu-ddp-fsdp-recovery",
+        "C03.1.local-gpu-distributed-comparison",
         "C03.1.evidence-check"
       ],
       "readme": "Code/labs/C03.1-training-hpo-recovery/README.md"
@@ -201,8 +155,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 3,
-        "READY": 1
+        "PLANNED": 4
       },
       "steps": [
         "C03.2.evaluate-quality-calibration-active-learning",
@@ -226,8 +179,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "READY": 2,
-        "MISSING_PREREQUISITE": 2
+        "PLANNED": 4
       },
       "steps": [
         "C04.1.candidate-and-gates",
@@ -251,8 +203,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 6,
-        "READY": 1
+        "PLANNED": 7
       },
       "steps": [
         "C04.2.terraform-and-security-plan",
@@ -282,9 +233,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 4,
-        "SKIPPED": 1,
-        "READY": 1
+        "PLANNED": 6
       },
       "steps": [
         "C05.1.build-model-repository",
@@ -298,6 +247,7 @@
         "C05.1.build-model-repository",
         "C05.1.ray-reference-batch-async-comparison",
         "C05.1.triton-cpu-benchmark",
+        "C05.1.triton-gpu-benchmark",
         "C05.1.kserve-benchmark",
         "C05.1.evidence-check"
       ],
@@ -311,9 +261,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 3,
-        "SKIPPED": 1,
-        "READY": 1
+        "PLANNED": 5
       },
       "steps": [
         "C05.2.batching-and-secure-gateway",
@@ -326,6 +274,7 @@
         "C05.2.batching-and-secure-gateway",
         "C05.2.envoy-network-bypass-denial",
         "C05.2.triton-priority-policies",
+        "C05.2.gpu-model-analyzer",
         "C05.2.evidence-check"
       ],
       "readme": "Code/labs/C05.2-secure-serving/README.md"
@@ -338,9 +287,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 2,
-        "SKIPPED": 2,
-        "READY": 1
+        "PLANNED": 5
       },
       "steps": [
         "C06.1.cpu-quantization-gates",
@@ -351,7 +298,9 @@
       ],
       "remaining": [
         "C06.1.cpu-quantization-gates",
+        "C06.1.gpu-tensorrt-quantization",
         "C06.1.accepted-artifact-serving-sweep",
+        "C06.1.cluster-tensorrt-lane",
         "C06.1.evidence-check"
       ],
       "readme": "Code/labs/C06.1-optimization-gates/README.md"
@@ -364,8 +313,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "READY": 2,
-        "SKIPPED": 4
+        "PLANNED": 6
       },
       "steps": [
         "C06.2.cpu-capacity-and-privacy",
@@ -377,6 +325,10 @@
       ],
       "remaining": [
         "C06.2.cpu-capacity-and-privacy",
+        "C06.2.gpu-deepstream-capacity",
+        "C06.2.gpu-camera-events-and-reconnect",
+        "C06.2.gpu-reconnection-evidence",
+        "C06.2.cluster-deepstream-capacity",
         "C06.2.evidence-check"
       ],
       "readme": "Code/labs/C06.2-multicamera-capacity/README.md"
@@ -389,9 +341,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "READY": 2,
-        "SKIPPED": 5,
-        "MISSING_PREREQUISITE": 2
+        "PLANNED": 9
       },
       "steps": [
         "C07.1.placement-plan",
@@ -406,8 +356,13 @@
       ],
       "remaining": [
         "C07.1.placement-plan",
+        "C07.1.stage-cluster-model-adapters",
+        "C07.1.cluster-prefix-cache-on-off",
         "C07.1.cpu-prefix-cache-on-off",
         "C07.1.lora-comparison",
+        "C07.1.cluster-lora-comparison",
+        "C07.1.multi-gpu-tp2-dp2",
+        "C07.1.restore-sandbox-quota",
         "C07.1.evidence-check"
       ],
       "readme": "Code/labs/C07.1-llm-serving/README.md"
@@ -420,8 +375,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 1,
-        "READY": 1
+        "PLANNED": 2
       },
       "steps": [
         "C07.2.agent-recovery-permissions-tasks",
@@ -441,8 +395,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 1,
-        "READY": 1
+        "PLANNED": 2
       },
       "steps": [
         "C08.1.tiers-cache-version-failure-edge",
@@ -462,8 +415,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "READY": 2,
-        "MISSING_PREREQUISITE": 1
+        "PLANNED": 3
       },
       "steps": [
         "C08.2.autoscale-simulation",
@@ -485,8 +437,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 2,
-        "READY": 1
+        "PLANNED": 3
       },
       "steps": [
         "C09.1.telemetry-drift-production-judge",
@@ -508,8 +459,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "READY": 2,
-        "MISSING_PREREQUISITE": 2
+        "PLANNED": 4
       },
       "steps": [
         "C09.2.burn-rate-predictions",
@@ -533,8 +483,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 3,
-        "READY": 1
+        "PLANNED": 4
       },
       "steps": [
         "C10.1.cpu-canary-scenarios",
@@ -558,8 +507,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 6,
-        "READY": 1
+        "PLANNED": 7
       },
       "steps": [
         "C10.2.capstone-feature-pipeline-training",
@@ -589,8 +537,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 2,
-        "READY": 1
+        "PLANNED": 3
       },
       "steps": [
         "X1.bundle-verify-tamper-mirror",
@@ -612,9 +559,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "READY": 2,
-        "MISSING_PREREQUISITE": 1,
-        "SKIPPED": 1
+        "PLANNED": 4
       },
       "steps": [
         "X2.arabic-tokenizer-retrieval",
@@ -625,6 +570,7 @@
       "remaining": [
         "X2.arabic-tokenizer-retrieval",
         "X2.arabic-real-model-response-gate",
+        "X2.allam-gpu-staging-tokenizers",
         "X2.evidence-check"
       ],
       "readme": "Code/labs/X2-arabic-llm/README.md"
@@ -637,8 +583,7 @@
       "test_counts": {},
       "test_results": [],
       "step_counts": {
-        "MISSING_PREREQUISITE": 2,
-        "READY": 2
+        "PLANNED": 4
       },
       "steps": [
         "X3.pdpl-config-and-real-log-scan",
@@ -660,10 +605,10 @@
       "lab": "PLATFORM",
       "label": "PLATFORM.ray-dependencies",
       "step_id": "PLATFORM.ray-dependencies",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -675,10 +620,10 @@
       "lab": "PLATFORM",
       "label": "PLATFORM.local-gpu-image",
       "step_id": "PLATFORM.local-gpu-image",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -690,10 +635,10 @@
       "lab": "PLATFORM",
       "label": "PLATFORM.local-gpu-python-tools",
       "step_id": "PLATFORM.local-gpu-python-tools",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -705,12 +650,10 @@
       "lab": "PLATFORM",
       "label": "PLATFORM.bootstrap",
       "step_id": "PLATFORM.bootstrap",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Executable missing: helm",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Executable missing: helm"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -722,12 +665,10 @@
       "lab": "PLATFORM",
       "label": "PLATFORM.course-image",
       "step_id": "PLATFORM.course-image",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Docker daemon unavailable or inaccessible; Executable missing: docker; Configure at least one of: COURSE_IMAGE,REGISTRY",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Docker daemon unavailable or inaccessible",
-        "Executable missing: docker",
-        "Configure at least one of: COURSE_IMAGE,REGISTRY"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -739,10 +680,10 @@
       "lab": "PLATFORM",
       "label": "PLATFORM.gpu-image",
       "step_id": "PLATFORM.gpu-image",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -754,11 +695,10 @@
       "lab": "C01.1",
       "label": "C01.1.cpu-container-runtime",
       "step_id": "C01.1.cpu-container-runtime",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Docker daemon unavailable or inaccessible; Executable missing: docker",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Docker daemon unavailable or inaccessible",
-        "Executable missing: docker"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -770,10 +710,10 @@
       "lab": "C01.1",
       "label": "C01.1.gpu-container-runtime",
       "step_id": "C01.1.gpu-container-runtime",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -785,12 +725,10 @@
       "lab": "C01.1",
       "label": "C01.1.publish-probe",
       "step_id": "C01.1.publish-probe",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Docker daemon unavailable or inaccessible; Executable missing: docker; Configuration value missing: REGISTRY",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Docker daemon unavailable or inaccessible",
-        "Executable missing: docker",
-        "Configuration value missing: REGISTRY"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -802,13 +740,10 @@
       "lab": "C01.1",
       "label": "C01.1.placement-denials-restart",
       "step_id": "C01.1.placement-denials-restart",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Executable missing: yq; Configuration value missing: PROBE_IMAGE",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Executable missing: yq",
-        "Configuration value missing: PROBE_IMAGE"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -820,10 +755,10 @@
       "lab": "C01.1",
       "label": "C01.1.gpu-time-slicing",
       "step_id": "C01.1.gpu-time-slicing",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -835,10 +770,10 @@
       "lab": "C01.2",
       "label": "C01.2.recorded-utilization-showback",
       "step_id": "C01.2.recorded-utilization-showback",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -850,10 +785,10 @@
       "lab": "C01.2",
       "label": "C01.2.live-utilization-showback",
       "step_id": "C01.2.live-utilization-showback",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -865,10 +800,10 @@
       "lab": "C01.2",
       "label": "C01.2.io-and-stall-budget",
       "step_id": "C01.2.io-and-stall-budget",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -880,12 +815,10 @@
       "lab": "C01.2",
       "label": "C01.2.node-remediation",
       "step_id": "C01.2.node-remediation",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Configuration value missing: REMEDIATION_NODE",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Configuration value missing: REMEDIATION_NODE"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -897,10 +830,10 @@
       "lab": "C02.1",
       "label": "C02.1.pipeline-retry-cache-repeat",
       "step_id": "C02.1.pipeline-retry-cache-repeat",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -912,12 +845,10 @@
       "lab": "C02.1",
       "label": "C02.1.orchestrator",
       "step_id": "C02.1.orchestrator",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Configuration value missing: COURSE_IMAGE",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Configuration value missing: COURSE_IMAGE"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -929,10 +860,10 @@
       "lab": "C02.1",
       "label": "C02.1.orchestrator-retry-evidence",
       "step_id": "C02.1.orchestrator-retry-evidence",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set ORCHESTRATOR_RECEIPT to an existing input/evidence file",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set ORCHESTRATOR_RECEIPT to an existing input/evidence file"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -944,10 +875,10 @@
       "lab": "C02.1",
       "label": "C02.1.local-stream-crash-replay",
       "step_id": "C02.1.local-stream-crash-replay",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -959,12 +890,10 @@
       "lab": "C02.1",
       "label": "C02.1.kafka-stream-crash-replay",
       "step_id": "C02.1.kafka-stream-crash-replay",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Configuration value missing: KAFKA_BOOTSTRAP",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Configuration value missing: KAFKA_BOOTSTRAP"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -976,10 +905,10 @@
       "lab": "C02.1",
       "label": "C02.1.feast-feature-parity",
       "step_id": "C02.1.feast-feature-parity",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/.venv-feast/bin/python",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/.venv-feast/bin/python"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -991,10 +920,10 @@
       "lab": "C02.2",
       "label": "C02.2.quarantine-version-restore",
       "step_id": "C02.2.quarantine-version-restore",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Executable missing: dvc",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Executable missing: dvc"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1006,11 +935,10 @@
       "lab": "C02.2",
       "label": "C02.2.review-quarantine",
       "step_id": "C02.2.review-quarantine",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Configuration value missing: APPROVER; Set QUARANTINE_REVIEW_FILE to an existing input/evidence file",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Configuration value missing: APPROVER",
-        "Set QUARANTINE_REVIEW_FILE to an existing input/evidence file"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1022,10 +950,10 @@
       "lab": "C03.1",
       "label": "C03.1.distributed-training-and-recovery",
       "step_id": "C03.1.distributed-training-and-recovery",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1037,10 +965,10 @@
       "lab": "C03.1",
       "label": "C03.1.parallel-hpo-confirm-export",
       "step_id": "C03.1.parallel-hpo-confirm-export",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1052,10 +980,10 @@
       "lab": "C03.1",
       "label": "C03.1.gpu-ddp-fsdp-recovery",
       "step_id": "C03.1.gpu-ddp-fsdp-recovery",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1067,10 +995,10 @@
       "lab": "C03.2",
       "label": "C03.2.evaluate-quality-calibration-active-learning",
       "step_id": "C03.2.evaluate-quality-calibration-active-learning",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1082,11 +1010,10 @@
       "lab": "C03.2",
       "label": "C03.2.real-llm-judge",
       "step_id": "C03.2.real-llm-judge",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Endpoint missing: LLM_URL; Configuration value missing: LLM_MODEL",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Endpoint missing: LLM_URL",
-        "Configuration value missing: LLM_MODEL"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1098,11 +1025,10 @@
       "lab": "C03.2",
       "label": "C03.2.review-model-card",
       "step_id": "C03.2.review-model-card",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set MODEL_CARD_FILE to an existing input/evidence file; Configuration value missing: APPROVER",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set MODEL_CARD_FILE to an existing input/evidence file",
-        "Configuration value missing: APPROVER"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1114,10 +1040,10 @@
       "lab": "C04.1",
       "label": "C04.1.candidate-and-gates",
       "step_id": "C04.1.candidate-and-gates",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1129,12 +1055,10 @@
       "lab": "C04.1",
       "label": "C04.1.execute-ci",
       "step_id": "C04.1.execute-ci",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Docker daemon unavailable or inaccessible; Executable missing: docker; Executable missing: act",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Docker daemon unavailable or inaccessible",
-        "Executable missing: docker",
-        "Executable missing: act"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1146,10 +1070,10 @@
       "lab": "C04.1",
       "label": "C04.1.approved-register",
       "step_id": "C04.1.approved-register",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Configuration value missing: APPROVER",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Configuration value missing: APPROVER"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1161,11 +1085,10 @@
       "lab": "C04.2",
       "label": "C04.2.terraform-and-security-plan",
       "step_id": "C04.2.terraform-and-security-plan",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Executable missing: terraform; Executable missing: trivy",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Executable missing: terraform",
-        "Executable missing: trivy"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1177,11 +1100,10 @@
       "lab": "C04.2",
       "label": "C04.2.policy-chart-tests",
       "step_id": "C04.2.policy-chart-tests",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Executable missing: kyverno; Executable missing: helm",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Executable missing: kyverno",
-        "Executable missing: helm"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1193,11 +1115,10 @@
       "lab": "C04.2",
       "label": "C04.2.admission-denials",
       "step_id": "C04.2.admission-denials",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1209,18 +1130,10 @@
       "lab": "C04.2",
       "label": "C04.2.supply-chain-verification",
       "step_id": "C04.2.supply-chain-verification",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Executable missing: cosign; Executable missing: trivy; Configuration value missing: SIGNED_IMAGE; Configuration value missing: UNSIGNED_IMAGE; Configuration value missing: CERTIFICATE_IDENTITY; Set SBOM_FILE to an existing input/evidence file; Set SIGNATURE_POLICY_FILE to an existing input/evidence file",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Executable missing: cosign",
-        "Executable missing: trivy",
-        "Configuration value missing: SIGNED_IMAGE",
-        "Configuration value missing: UNSIGNED_IMAGE",
-        "Configuration value missing: CERTIFICATE_IDENTITY",
-        "Set SBOM_FILE to an existing input/evidence file",
-        "Set SIGNATURE_POLICY_FILE to an existing input/evidence file"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1232,15 +1145,10 @@
       "lab": "C04.2",
       "label": "C04.2.cluster-registry-seed-and-staging",
       "step_id": "C04.2.cluster-registry-seed-and-staging",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Executable missing: helm; Executable missing: ct; Configuration value missing: COURSE_IMAGE; File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Executable missing: helm",
-        "Executable missing: ct",
-        "Configuration value missing: COURSE_IMAGE",
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1252,15 +1160,10 @@
       "lab": "C04.2",
       "label": "C04.2.gitops-self-heal-rollback",
       "step_id": "C04.2.gitops-self-heal-rollback",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Executable missing: argocd; Set ARGO_PROJECT_FILE to an existing input/evidence file; Set ARGO_APPLICATION_FILE to an existing input/evidence file; Configuration value missing: TEAM_GIT_DIR",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Executable missing: argocd",
-        "Set ARGO_PROJECT_FILE to an existing input/evidence file",
-        "Set ARGO_APPLICATION_FILE to an existing input/evidence file",
-        "Configuration value missing: TEAM_GIT_DIR"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1272,10 +1175,10 @@
       "lab": "C05.1",
       "label": "C05.1.build-model-repository",
       "step_id": "C05.1.build-model-repository",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1287,11 +1190,10 @@
       "lab": "C05.1",
       "label": "C05.1.ray-reference-batch-async-comparison",
       "step_id": "C05.1.ray-reference-batch-async-comparison",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Executable missing: serve; File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Executable missing: serve",
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1303,11 +1205,10 @@
       "lab": "C05.1",
       "label": "C05.1.triton-cpu-benchmark",
       "step_id": "C05.1.triton-cpu-benchmark",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Docker daemon unavailable or inaccessible; Executable missing: docker",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Docker daemon unavailable or inaccessible",
-        "Executable missing: docker"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1319,10 +1220,10 @@
       "lab": "C05.1",
       "label": "C05.1.triton-gpu-benchmark",
       "step_id": "C05.1.triton-gpu-benchmark",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1334,12 +1235,10 @@
       "lab": "C05.1",
       "label": "C05.1.kserve-benchmark",
       "step_id": "C05.1.kserve-benchmark",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Configuration value missing: COURSE_IMAGE",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Configuration value missing: COURSE_IMAGE"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1351,10 +1250,10 @@
       "lab": "C05.2",
       "label": "C05.2.batching-and-secure-gateway",
       "step_id": "C05.2.batching-and-secure-gateway",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1366,12 +1265,10 @@
       "lab": "C05.2",
       "label": "C05.2.envoy-network-bypass-denial",
       "step_id": "C05.2.envoy-network-bypass-denial",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Configuration value missing: COURSE_IMAGE",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Configuration value missing: COURSE_IMAGE"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1383,11 +1280,10 @@
       "lab": "C05.2",
       "label": "C05.2.triton-priority-policies",
       "step_id": "C05.2.triton-priority-policies",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Docker daemon unavailable or inaccessible; Executable missing: docker",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Docker daemon unavailable or inaccessible",
-        "Executable missing: docker"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1399,10 +1295,10 @@
       "lab": "C05.2",
       "label": "C05.2.gpu-model-analyzer",
       "step_id": "C05.2.gpu-model-analyzer",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1414,10 +1310,10 @@
       "lab": "C06.1",
       "label": "C06.1.cpu-quantization-gates",
       "step_id": "C06.1.cpu-quantization-gates",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1429,10 +1325,10 @@
       "lab": "C06.1",
       "label": "C06.1.gpu-tensorrt-quantization",
       "step_id": "C06.1.gpu-tensorrt-quantization",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1444,11 +1340,10 @@
       "lab": "C06.1",
       "label": "C06.1.accepted-artifact-serving-sweep",
       "step_id": "C06.1.accepted-artifact-serving-sweep",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Docker daemon unavailable or inaccessible; Executable missing: docker",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Docker daemon unavailable or inaccessible",
-        "Executable missing: docker"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1460,10 +1355,10 @@
       "lab": "C06.2",
       "label": "C06.2.cpu-capacity-and-privacy",
       "step_id": "C06.2.cpu-capacity-and-privacy",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1475,10 +1370,10 @@
       "lab": "C06.2",
       "label": "C06.2.gpu-deepstream-capacity",
       "step_id": "C06.2.gpu-deepstream-capacity",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1490,10 +1385,10 @@
       "lab": "C06.2",
       "label": "C06.2.gpu-camera-events-and-reconnect",
       "step_id": "C06.2.gpu-camera-events-and-reconnect",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1505,10 +1400,10 @@
       "lab": "C06.2",
       "label": "C06.2.gpu-reconnection-evidence",
       "step_id": "C06.2.gpu-reconnection-evidence",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1520,10 +1415,10 @@
       "lab": "C07.1",
       "label": "C07.1.placement-plan",
       "step_id": "C07.1.placement-plan",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1535,10 +1430,10 @@
       "lab": "C07.1",
       "label": "C07.1.stage-cluster-model-adapters",
       "step_id": "C07.1.stage-cluster-model-adapters",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1550,10 +1445,10 @@
       "lab": "C07.1",
       "label": "C07.1.cluster-prefix-cache-on-off",
       "step_id": "C07.1.cluster-prefix-cache-on-off",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1565,12 +1460,10 @@
       "lab": "C07.1",
       "label": "C07.1.cpu-prefix-cache-on-off",
       "step_id": "C07.1.cpu-prefix-cache-on-off",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Executable missing: llama-server; Set GGUF_MODEL to an existing input/evidence file; Configuration value missing: LLM_ENGINE_DESCRIPTION",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Executable missing: llama-server",
-        "Set GGUF_MODEL to an existing input/evidence file",
-        "Configuration value missing: LLM_ENGINE_DESCRIPTION"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1582,12 +1475,10 @@
       "lab": "C07.1",
       "label": "C07.1.lora-comparison",
       "step_id": "C07.1.lora-comparison",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Endpoint missing: LORA4_URL; Endpoint missing: LORA1_URL; Configuration value missing: ADAPTER_DIGESTS",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Endpoint missing: LORA4_URL",
-        "Endpoint missing: LORA1_URL",
-        "Configuration value missing: ADAPTER_DIGESTS"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1599,10 +1490,10 @@
       "lab": "C07.1",
       "label": "C07.1.cluster-lora-comparison",
       "step_id": "C07.1.cluster-lora-comparison",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1614,10 +1505,10 @@
       "lab": "C07.1",
       "label": "C07.1.multi-gpu-tp2-dp2",
       "step_id": "C07.1.multi-gpu-tp2-dp2",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1629,12 +1520,10 @@
       "lab": "C07.2",
       "label": "C07.2.agent-recovery-permissions-tasks",
       "step_id": "C07.2.agent-recovery-permissions-tasks",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Endpoint missing: LLM_URL; Configuration value missing: LLM_MODEL; Configuration value missing: APPROVER",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Endpoint missing: LLM_URL",
-        "Configuration value missing: LLM_MODEL",
-        "Configuration value missing: APPROVER"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1646,10 +1535,10 @@
       "lab": "C08.1",
       "label": "C08.1.tiers-cache-version-failure-edge",
       "step_id": "C08.1.tiers-cache-version-failure-edge",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1661,10 +1550,10 @@
       "lab": "C08.2",
       "label": "C08.2.autoscale-simulation",
       "step_id": "C08.2.autoscale-simulation",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1676,12 +1565,10 @@
       "lab": "C08.2",
       "label": "C08.2.keda-load-metric-failure-recovery",
       "step_id": "C08.2.keda-load-metric-failure-recovery",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Configuration value missing: COURSE_IMAGE",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Configuration value missing: COURSE_IMAGE"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1693,16 +1580,10 @@
       "lab": "C09.1",
       "label": "C09.1.telemetry-drift-production-judge",
       "step_id": "C09.1.telemetry-drift-production-judge",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx; Configuration value missing: ONCALL; Set SLI_DIAGNOSIS_FILE to an existing input/evidence file; Endpoint missing: LLM_URL; Configuration value missing: LLM_MODEL",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
-        "Configuration value missing: ONCALL",
-        "Set SLI_DIAGNOSIS_FILE to an existing input/evidence file",
-        "Endpoint missing: LLM_URL",
-        "Configuration value missing: LLM_MODEL"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1714,10 +1595,10 @@
       "lab": "C09.1",
       "label": "C09.1.trace-correlation-pii-scan",
       "step_id": "C09.1.trace-correlation-pii-scan",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1729,10 +1610,10 @@
       "lab": "C09.2",
       "label": "C09.2.burn-rate-predictions",
       "step_id": "C09.2.burn-rate-predictions",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1744,14 +1625,10 @@
       "lab": "C09.2",
       "label": "C09.2.live-alert-incident-recovery",
       "step_id": "C09.2.live-alert-incident-recovery",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Executable missing: helm; Configuration value missing: COURSE_IMAGE; Configuration value missing: INCIDENT_ALERT_NAME",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Executable missing: helm",
-        "Configuration value missing: COURSE_IMAGE",
-        "Configuration value missing: INCIDENT_ALERT_NAME"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1763,11 +1640,10 @@
       "lab": "C09.2",
       "label": "C09.2.review-postmortem",
       "step_id": "C09.2.review-postmortem",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set POSTMORTEM_FILE to an existing input/evidence file; Configuration value missing: APPROVER",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set POSTMORTEM_FILE to an existing input/evidence file",
-        "Configuration value missing: APPROVER"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1779,10 +1655,10 @@
       "lab": "C10.1",
       "label": "C10.1.cpu-canary-scenarios",
       "step_id": "C10.1.cpu-canary-scenarios",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1794,17 +1670,10 @@
       "lab": "C10.1",
       "label": "C10.1.cluster-canary-rollback-quality",
       "step_id": "C10.1.cluster-canary-rollback-quality",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Executable missing: k6; Executable missing: helm; Configuration value missing: COURSE_IMAGE; Configuration value missing: APPROVER; Set GATEWAY_LOG to an existing input/evidence file; Set MODEL_LOG to an existing input/evidence file",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Executable missing: k6",
-        "Executable missing: helm",
-        "Configuration value missing: COURSE_IMAGE",
-        "Configuration value missing: APPROVER",
-        "Set GATEWAY_LOG to an existing input/evidence file",
-        "Set MODEL_LOG to an existing input/evidence file"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1816,15 +1685,10 @@
       "lab": "C10.1",
       "label": "C10.1.governance-before-release",
       "step_id": "C10.1.governance-before-release",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Configuration value missing: APPROVER; Set GATEWAY_LOG to an existing input/evidence file; Set MODEL_LOG to an existing input/evidence file; Set MODEL_CARD_FILE to an existing input/evidence file",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Configuration value missing: APPROVER",
-        "Set GATEWAY_LOG to an existing input/evidence file",
-        "Set MODEL_LOG to an existing input/evidence file",
-        "Set MODEL_CARD_FILE to an existing input/evidence file"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1836,10 +1700,10 @@
       "lab": "C10.2",
       "label": "C10.2.capstone-feature-pipeline-training",
       "step_id": "C10.2.capstone-feature-pipeline-training",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/.venv-feast/bin/python",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/.venv-feast/bin/python"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1851,11 +1715,10 @@
       "lab": "C10.2",
       "label": "C10.2.grounded-assistant-rag-gate",
       "step_id": "C10.2.grounded-assistant-rag-gate",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Endpoint missing: LLM_URL; Configuration value missing: LLM_MODEL",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Endpoint missing: LLM_URL",
-        "Configuration value missing: LLM_MODEL"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1867,11 +1730,10 @@
       "lab": "C10.2",
       "label": "C10.2.kafka-capstone-replay-consume",
       "step_id": "C10.2.kafka-capstone-replay-consume",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Configuration value missing: KAFKA_BOOTSTRAP; Configuration value missing: MODEL_URL",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Configuration value missing: KAFKA_BOOTSTRAP",
-        "Configuration value missing: MODEL_URL"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1883,10 +1745,10 @@
       "lab": "C10.2",
       "label": "C10.2.kafka-delivery-verification",
       "step_id": "C10.2.kafka-delivery-verification",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set CAPSTONE_STREAM_RECEIPT to an existing input/evidence file",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set CAPSTONE_STREAM_RECEIPT to an existing input/evidence file"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1898,15 +1760,10 @@
       "lab": "C10.2",
       "label": "C10.2.thirty-minute-soak-with-disruption",
       "step_id": "C10.2.thirty-minute-soak-with-disruption",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Configuration value missing: SOAK_URL; Configuration value missing: SOAK_POD_SELECTOR; Configuration value missing: SOAK_NAMESPACE; File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Configuration value missing: SOAK_URL",
-        "Configuration value missing: SOAK_POD_SELECTOR",
-        "Configuration value missing: SOAK_NAMESPACE",
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1918,11 +1775,10 @@
       "lab": "C10.2",
       "label": "C10.2.governance-index-demo",
       "step_id": "C10.2.governance-index-demo",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set MODEL_CARD_FILE to an existing input/evidence file; Set DEMO_RECEIPT to an existing input/evidence file",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set MODEL_CARD_FILE to an existing input/evidence file",
-        "Set DEMO_RECEIPT to an existing input/evidence file"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1934,11 +1790,10 @@
       "lab": "X1",
       "label": "X1.bundle-verify-tamper-mirror",
       "step_id": "X1.bundle-verify-tamper-mirror",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Executable missing: crane; Configuration value missing: REGISTRY",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Executable missing: crane",
-        "Configuration value missing: REGISTRY"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1950,15 +1805,10 @@
       "lab": "X1",
       "label": "X1.disconnected-cluster-pull",
       "step_id": "X1.disconnected-cluster-pull",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Docker daemon unavailable or inaccessible; Executable missing: docker; Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.; Executable missing: kubectl; Executable missing: kind; Configuration value missing: KIND_CLUSTER",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Docker daemon unavailable or inaccessible",
-        "Executable missing: docker",
-        "Set --kube-context (or kube_context in the config) to select the dedicated lab sandbox.",
-        "Executable missing: kubectl",
-        "Executable missing: kind",
-        "Configuration value missing: KIND_CLUSTER"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1970,10 +1820,10 @@
       "lab": "X2",
       "label": "X2.arabic-tokenizer-retrieval",
       "step_id": "X2.arabic-tokenizer-retrieval",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -1985,11 +1835,10 @@
       "lab": "X2",
       "label": "X2.arabic-real-model-response-gate",
       "step_id": "X2.arabic-real-model-response-gate",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Endpoint missing: LLM_URL; Configuration value missing: LLM_MODEL",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Endpoint missing: LLM_URL",
-        "Configuration value missing: LLM_MODEL"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2001,10 +1850,10 @@
       "lab": "X2",
       "label": "X2.allam-gpu-staging-tokenizers",
       "step_id": "X2.allam-gpu-staging-tokenizers",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2016,11 +1865,10 @@
       "lab": "X3",
       "label": "X3.pdpl-config-and-real-log-scan",
       "step_id": "X3.pdpl-config-and-real-log-scan",
-      "status": "MISSING_PREREQUISITE",
-      "message": "Set GATEWAY_LOG to an existing input/evidence file; Set MODEL_LOG to an existing input/evidence file",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Set GATEWAY_LOG to an existing input/evidence file",
-        "Set MODEL_LOG to an existing input/evidence file"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2032,13 +1880,10 @@
       "lab": "X3",
       "label": "X3.four-store-access-erase-verify",
       "step_id": "X3.four-store-access-erase-verify",
-      "status": "MISSING_PREREQUISITE",
-      "message": "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx; Configuration value missing: APPROVER; Set DSR_MODEL_DECISION_FILE to an existing input/evidence file; File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/.venv-feast/bin/python",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/artifacts/candidates/baseline/model.onnx",
-        "Configuration value missing: APPROVER",
-        "Set DSR_MODEL_DECISION_FILE to an existing input/evidence file",
-        "File missing: /workspace/scratch/4dd2e10207c2/deliverables/Tahakom_Lab_Runner/validation-v2/preflight/run-20261231T211658-445999Z/repository/Code/.venv-feast/bin/python"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2050,10 +1895,10 @@
       "lab": "X3",
       "label": "X3.breach-clock-exercise",
       "step_id": "X3.breach-clock-exercise",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2065,10 +1910,10 @@
       "lab": "C03.1",
       "label": "C03.1.local-gpu-distributed-comparison",
       "step_id": "C03.1.local-gpu-distributed-comparison",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2080,10 +1925,10 @@
       "lab": "C06.1",
       "label": "C06.1.cluster-tensorrt-lane",
       "step_id": "C06.1.cluster-tensorrt-lane",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2095,10 +1940,10 @@
       "lab": "C06.2",
       "label": "C06.2.cluster-deepstream-capacity",
       "step_id": "C06.2.cluster-deepstream-capacity",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2110,10 +1955,10 @@
       "lab": "C07.1",
       "label": "C07.1.restore-sandbox-quota",
       "step_id": "C07.1.restore-sandbox-quota",
-      "status": "SKIPPED",
-      "message": "Hardware/profile selects another route",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Hardware/profile selects another route"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2125,10 +1970,10 @@
       "lab": "C01.1",
       "label": "C01.1.evidence-check",
       "step_id": "C01.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2140,10 +1985,10 @@
       "lab": "C01.2",
       "label": "C01.2.evidence-check",
       "step_id": "C01.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2155,10 +2000,10 @@
       "lab": "C02.1",
       "label": "C02.1.evidence-check",
       "step_id": "C02.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2170,10 +2015,10 @@
       "lab": "C02.2",
       "label": "C02.2.evidence-check",
       "step_id": "C02.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2185,10 +2030,10 @@
       "lab": "C03.1",
       "label": "C03.1.evidence-check",
       "step_id": "C03.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2200,10 +2045,10 @@
       "lab": "C03.2",
       "label": "C03.2.evidence-check",
       "step_id": "C03.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2215,10 +2060,10 @@
       "lab": "C04.1",
       "label": "C04.1.evidence-check",
       "step_id": "C04.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2230,10 +2075,10 @@
       "lab": "C04.2",
       "label": "C04.2.evidence-check",
       "step_id": "C04.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2245,10 +2090,10 @@
       "lab": "C05.1",
       "label": "C05.1.evidence-check",
       "step_id": "C05.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2260,10 +2105,10 @@
       "lab": "C05.2",
       "label": "C05.2.evidence-check",
       "step_id": "C05.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2275,10 +2120,10 @@
       "lab": "C06.1",
       "label": "C06.1.evidence-check",
       "step_id": "C06.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2290,10 +2135,10 @@
       "lab": "C06.2",
       "label": "C06.2.evidence-check",
       "step_id": "C06.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2305,10 +2150,10 @@
       "lab": "C07.1",
       "label": "C07.1.evidence-check",
       "step_id": "C07.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2320,10 +2165,10 @@
       "lab": "C07.2",
       "label": "C07.2.evidence-check",
       "step_id": "C07.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2335,10 +2180,10 @@
       "lab": "C08.1",
       "label": "C08.1.evidence-check",
       "step_id": "C08.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2350,10 +2195,10 @@
       "lab": "C08.2",
       "label": "C08.2.evidence-check",
       "step_id": "C08.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2365,10 +2210,10 @@
       "lab": "C09.1",
       "label": "C09.1.evidence-check",
       "step_id": "C09.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2380,10 +2225,10 @@
       "lab": "C09.2",
       "label": "C09.2.evidence-check",
       "step_id": "C09.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2395,10 +2240,10 @@
       "lab": "C10.1",
       "label": "C10.1.evidence-check",
       "step_id": "C10.1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2410,10 +2255,10 @@
       "lab": "C10.2",
       "label": "C10.2.evidence-check",
       "step_id": "C10.2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2425,10 +2270,10 @@
       "lab": "X1",
       "label": "X1.evidence-check",
       "step_id": "X1.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2440,10 +2285,10 @@
       "lab": "X2",
       "label": "X2.evidence-check",
       "step_id": "X2.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -2455,10 +2300,10 @@
       "lab": "X3",
       "label": "X3.evidence-check",
       "step_id": "X3.evidence-check",
-      "status": "READY",
-      "message": "Prerequisites detected; command has not executed",
+      "status": "PLANNED",
+      "message": "Plan only; no command executed",
       "reasons": [
-        "Prerequisites detected; command has not executed"
+        "Plan only; no command executed"
       ],
       "command": [],
       "log": "",
@@ -4278,9 +4123,7 @@
       "BLOCKED": 23
     },
     "steps": {
-      "READY": 37,
-      "SKIPPED": 22,
-      "MISSING_PREREQUISITE": 55
+      "PLANNED": 114
     },
     "tests": {}
   }

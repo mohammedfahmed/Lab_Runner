@@ -1,0 +1,215 @@
+{
+  "installed": [
+    {
+      "tool": "kind",
+      "version": "v0.30.0",
+      "url": "https://github.com/kubernetes-sigs/kind/releases/download/v0.30.0/kind-linux-amd64",
+      "publisher_sha256": "sha256:517ab7fc89ddeed5fa65abf71530d90648d9638ef0c4cde22c2c11f8097b8889",
+      "binary_sha256": "517ab7fc89ddeed5fa65abf71530d90648d9638ef0c4cde22c2c11f8097b8889"
+    },
+    {
+      "tool": "yq",
+      "version": "v4.48.1",
+      "url": "https://github.com/mikefarah/yq/releases/download/v4.48.1/yq_linux_amd64",
+      "publisher_sha256": "sha256:99df6047f5b577a9d25f969f7c3823ada3488de2e2115b30a0abb10d9324fd9f",
+      "binary_sha256": "99df6047f5b577a9d25f969f7c3823ada3488de2e2115b30a0abb10d9324fd9f"
+    },
+    {
+      "tool": "trivy",
+      "version": "v0.77.0",
+      "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz",
+      "publisher_sha256": "sha256:c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6",
+      "binary_sha256": "ced1c210b96d6c27142c6d08b2abcd5a818cc3248c9d98deb23e8f93ed39ac37"
+    },
+    {
+      "tool": "cosign",
+      "version": "v2.6.1",
+      "url": "https://github.com/sigstore/cosign/releases/download/v2.6.1/cosign-linux-amd64",
+      "publisher_sha256": "sha256:064954c5d8c7e3b28188eee5b1727b31c411550bc5fefd41aa672d3c761d103a",
+      "binary_sha256": "064954c5d8c7e3b28188eee5b1727b31c411550bc5fefd41aa672d3c761d103a"
+    },
+    {
+      "tool": "crane",
+      "version": "v0.20.6",
+      "url": "https://github.com/google/go-containerregistry/releases/download/v0.20.6/go-containerregistry_Linux_x86_64.tar.gz",
+      "publisher_sha256": "sha256:c1d593d01551f2c9a3df5ca0a0be4385a839bd9b86d4a76e18d7b17d16559127",
+      "binary_sha256": "37bb5678107d75ef368793655ac8a6885d984733a1d5696150207ed3befd3ed3"
+    },
+    {
+      "tool": "kyverno",
+      "version": "v1.18.0",
+      "url": "https://github.com/kyverno/kyverno/releases/download/v1.18.0/kyverno-cli_v1.18.0_linux_x86_64.tar.gz",
+      "publisher_sha256": "sha256:3aa7b7aa68732fd6bc5732f1030d0ed12e1b0ffe7dbac5f5aa21fd8695718904",
+      "binary_sha256": "909933ca47bdff8eb0cfe66458e205b4ca8ed6ff739c37c771727f3833a27321"
+    },
+    {
+      "tool": "ct",
+      "version": "v3.14.0",
+      "url": "https://github.com/helm/chart-testing/releases/download/v3.14.0/chart-testing_3.14.0_linux_amd64.tar.gz",
+      "publisher_sha256": "sha256:d16f0583616885423826241164ce1f6589c6fe5332fa74f374ebd2bd3cb3fe1f",
+      "binary_sha256": "e0a13152f24ccbd44b938b36d8733eadde1342312417655df968d024e362ec8e"
+    },
+    {
+      "tool": "argocd",
+      "version": "v3.5.0",
+      "url": "https://github.com/argoproj/argo-cd/releases/download/v3.5.0/argocd-linux-amd64",
+      "publisher_sha256": "sha256:82f2ffe3f3df32baed1229963f0866e9a8a3c74e136e9e5f36646d9004332cc5",
+      "binary_sha256": "82f2ffe3f3df32baed1229963f0866e9a8a3c74e136e9e5f36646d9004332cc5"
+    },
+    {
+      "tool": "kubectl-argo-rollouts",
+      "version": "v1.9.0",
+      "url": "https://github.com/argoproj/argo-rollouts/releases/download/v1.9.0/kubectl-argo-rollouts-linux-amd64",
+      "publisher_sha256": "sha256:d1c98f59f6d3716b7a35aa540506764700a358448dd6a10e92381b7aa294d00b",
+      "binary_sha256": "d1c98f59f6d3716b7a35aa540506764700a358448dd6a10e92381b7aa294d00b"
+    },
+    {
+      "tool": "k6",
+      "version": "v1.3.0",
+      "url": "https://github.com/grafana/k6/releases/download/v1.3.0/k6-v1.3.0-linux-amd64.tar.gz",
+      "publisher_sha256": "sha256:84d26fc1f7bc03e02f2e016b3b1b20c032e05dfe461fca82de4e3a6ebe72ddbd",
+      "binary_sha256": "ff13de59574619d759fe9643aca215fe52f7d17324f52a87c2c02d4d6444b3b2"
+    },
+    {
+      "tool": "act",
+      "version": "v0.2.82",
+      "url": "https://github.com/nektos/act/releases/download/v0.2.82/act_Linux_x86_64.tar.gz",
+      "publisher_sha256": "sha256:76645c0bbe4bb69a8f0ba3caefa681b2f4c04babd4679c67861af9a276a3561f",
+      "binary_sha256": "72796df5d5014f942c94295afb6b7734072840632ac68ce590ffc93a697ab79a"
+    },
+    {
+      "tool": "kubectl",
+      "version": "v1.34.0",
+      "url": "https://dl.k8s.io/release/v1.34.0/bin/linux/amd64/kubectl",
+      "publisher_sha256": "cfda68cba5848bc3b6c6135ae2f20ba2c78de20059f68789c090166d6abc3e2c",
+      "binary_sha256": "cfda68cba5848bc3b6c6135ae2f20ba2c78de20059f68789c090166d6abc3e2c"
+    },
+    {
+      "tool": "helm",
+      "version": "v3.19.0",
+      "url": "https://get.helm.sh/helm-v3.19.0-linux-amd64.tar.gz",
+      "publisher_sha256": "a7f81ce08007091b86d8bd696eb4d86b8d0f2e1b9f6c714be62f82f96a594496",
+      "binary_sha256": "e4722a77de9df824214aaf19d43687c49f7cbcf3b107905acea002173777d486"
+    },
+    {
+      "tool": "terraform",
+      "version": "1.13.0",
+      "url": "https://releases.hashicorp.com/terraform/1.13.0/terraform_1.13.0_linux_amd64.zip",
+      "publisher_sha256": "de8ef905f84f24675da202a6967fddc40b2b23c15fc92a5007570f46a9fcc104",
+      "binary_sha256": "890778796e0828758fa8dfa1abce346ab5d56f2d4fdc51a6e3c58c6303a3d82d"
+    },
+    {
+      "tool": "k3s",
+      "version": "v1.34.1+k3s1",
+      "url": "https://github.com/k3s-io/k3s/releases/download/v1.34.1%2Bk3s1/k3s",
+      "publisher_sha256": "sha256:ec8958fe1363a32d50e028b5e3411c04b0dbd0316fab33524e8094352b78f6a3",
+      "binary_sha256": "ec8958fe1363a32d50e028b5e3411c04b0dbd0316fab33524e8094352b78f6a3"
+    },
+    {
+      "tool": "uv",
+      "version": "0.9.6",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.9.6/uv-x86_64-unknown-linux-gnu.tar.gz",
+      "publisher_sha256": "sha256:ccf643248118d5ed85698161e4456f384ff3ec1f20a9f89e4daa9f4de1b4ab6f",
+      "binary_sha256": "bba9038d0486f71861a039215cffc5303909747ac1ce65da67a529d547a0b6da"
+    }
+  ],
+  "errors": [],
+  "version_checks": [
+    {
+      "tool": "kind",
+      "returncode": 0,
+      "stdout": "kind v0.30.0 go1.24.6 linux/amd64\n",
+      "stderr": ""
+    },
+    {
+      "tool": "yq",
+      "returncode": 0,
+      "stdout": "yq (https://github.com/mikefarah/yq/) version v4.48.1\n",
+      "stderr": ""
+    },
+    {
+      "tool": "trivy",
+      "returncode": 0,
+      "stdout": "Version: 0.77.0\n",
+      "stderr": ""
+    },
+    {
+      "tool": "cosign",
+      "returncode": 0,
+      "stdout": "  ______   ______        _______. __    _______ .__   __.\n /      | /  __  \\      /       ||  |  /  _____||  \\ |  |\n|  ,----'|  |  |  |    |   (----`|  | |  |  __  |   \\|  |\n|  |     |  |  |  |     \\   \\    |  | |  | |_ | |  . `  |\n|  `----.|  `--'  | .----)   |   |  | |  |__| | |  |\\   |\n \\______| \\______/  |_______/    |__|  \\______| |__| \\__|\ncosign: A tool for Container Signing, Verification and Storage in an OCI registry.\n\nGitVersion:    v2.6.1\nGitCommit:     634fabe54f9fbbab55d821a83ba93b2d25bdba5f\nGitTreeState:  clean\nBuildDate:     2025-09-26T17:24:36Z\nGoVersion:     go1.25.1\nCompiler:      gc\nPlatform:      linux/amd64\n\n",
+      "stderr": ""
+    },
+    {
+      "tool": "crane",
+      "returncode": 0,
+      "stdout": "0.20.6\n",
+      "stderr": ""
+    },
+    {
+      "tool": "kyverno",
+      "returncode": 0,
+      "stdout": "Version: 1.18.0\nTime: 2026-04-29T10:51:40Z\nGit commit ID: 78e7560a5531fda5a39ffb119d7d8e47527d8aee\n",
+      "stderr": ""
+    },
+    {
+      "tool": "ct",
+      "returncode": 0,
+      "stdout": "Version:\t v3.14.0\nGit commit:\t 2651b49048950c5473b1f533c900d17614bc6aa0\nDate:\t\t 2025-10-08T14:12:01Z\nLicense:\t Apache 2.0\n",
+      "stderr": ""
+    },
+    {
+      "tool": "argocd",
+      "returncode": 0,
+      "stdout": "argocd: v3.5.0+e95e1be\n  BuildDate: 2026-08-04T08:14:02Z\n  GitCommit: e95e1be88a2da6c06bff5c2fe1791e4d233ed810\n  GitTreeState: clean\n  GoVersion: go1.26.4\n  Compiler: gc\n  Platform: linux/amd64\n",
+      "stderr": ""
+    },
+    {
+      "tool": "kubectl-argo-rollouts",
+      "returncode": 0,
+      "stdout": "kubectl-argo-rollouts: v1.9.0+838d4e7\n  BuildDate: 2026-03-20T21:08:11Z\n  GitCommit: 838d4e792be666ec11bd0c80331e0c5511b5010e\n  GitTreeState: clean\n  GoVersion: go1.24.13\n  Compiler: gc\n  Platform: linux/amd64\n",
+      "stderr": ""
+    },
+    {
+      "tool": "k6",
+      "returncode": 0,
+      "stdout": "k6 v1.3.0 (commit/5870e99ae8, go1.25.1, linux/amd64)\n",
+      "stderr": ""
+    },
+    {
+      "tool": "act",
+      "returncode": 0,
+      "stdout": "act version 0.2.82\n",
+      "stderr": ""
+    },
+    {
+      "tool": "kubectl",
+      "returncode": 0,
+      "stdout": "{\n  \"clientVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"34\",\n    \"gitVersion\": \"v1.34.0\",\n    \"gitCommit\": \"f28b4c9efbca5c5c0af716d9f2d5702667ee8a45\",\n    \"gitTreeState\": \"clean\",\n    \"buildDate\": \"2025-08-27T10:17:33Z\",\n    \"goVersion\": \"go1.24.6\",\n    \"compiler\": \"gc\",\n    \"platform\": \"linux/amd64\"\n  },\n  \"kustomizeVersion\": \"v5.7.1\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "tool": "helm",
+      "returncode": 0,
+      "stdout": "v3.19.0+g3d8990f\n",
+      "stderr": ""
+    },
+    {
+      "tool": "terraform",
+      "returncode": 0,
+      "stdout": "Terraform v1.13.0\non linux_amd64\n",
+      "stderr": ""
+    },
+    {
+      "tool": "k3s",
+      "returncode": 0,
+      "stdout": "k3s version v1.34.1+k3s1 (24fc436e)\ngo version go1.24.6\n",
+      "stderr": ""
+    },
+    {
+      "tool": "uv",
+      "returncode": 0,
+      "stdout": "uv 0.9.6\n",
+      "stderr": ""
+    }
+  ]
+}
