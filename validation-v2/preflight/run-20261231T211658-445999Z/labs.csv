@@ -1,0 +1,24 @@
+lab,title,result,completion,steps,remaining
+C01.1,GPU container isolation,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 3, ""SKIPPED"": 2, ""READY"": 1}",C01.1.cpu-container-runtime; C01.1.publish-probe; C01.1.placement-denials-restart; C01.1.evidence-check
+C01.2,GPU platform evidence,BLOCKED,INCOMPLETE,"{""READY"": 3, ""SKIPPED"": 1, ""MISSING_PREREQUISITE"": 1}",C01.2.recorded-utilization-showback; C01.2.io-and-stall-budget; C01.2.node-remediation; C01.2.evidence-check
+C02.1,Reproducible pipeline,BLOCKED,INCOMPLETE,"{""READY"": 3, ""MISSING_PREREQUISITE"": 4}",C02.1.pipeline-retry-cache-repeat; C02.1.orchestrator; C02.1.orchestrator-retry-evidence; C02.1.local-stream-crash-replay; C02.1.kafka-stream-crash-replay; C02.1.feast-feature-parity; C02.1.evidence-check
+C02.2,Data quarantine,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 2, ""READY"": 1}",C02.2.quarantine-version-restore; C02.2.review-quarantine; C02.2.evidence-check
+C03.1,"Training, HPO and recovery",BLOCKED,INCOMPLETE,"{""READY"": 3, ""SKIPPED"": 2}",C03.1.distributed-training-and-recovery; C03.1.parallel-hpo-confirm-export; C03.1.evidence-check
+C03.2,Candidate evaluation,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 3, ""READY"": 1}",C03.2.evaluate-quality-calibration-active-learning; C03.2.real-llm-judge; C03.2.review-model-card; C03.2.evidence-check
+C04.1,Gated registry release,BLOCKED,INCOMPLETE,"{""READY"": 2, ""MISSING_PREREQUISITE"": 2}",C04.1.candidate-and-gates; C04.1.execute-ci; C04.1.approved-register; C04.1.evidence-check
+C04.2,Infrastructure delivery,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 6, ""READY"": 1}",C04.2.terraform-and-security-plan; C04.2.policy-chart-tests; C04.2.admission-denials; C04.2.supply-chain-verification; C04.2.cluster-registry-seed-and-staging; C04.2.gitops-self-heal-rollback; C04.2.evidence-check
+C05.1,Serving platforms,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 4, ""SKIPPED"": 1, ""READY"": 1}",C05.1.build-model-repository; C05.1.ray-reference-batch-async-comparison; C05.1.triton-cpu-benchmark; C05.1.kserve-benchmark; C05.1.evidence-check
+C05.2,Secure serving,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 3, ""SKIPPED"": 1, ""READY"": 1}",C05.2.batching-and-secure-gateway; C05.2.envoy-network-bypass-denial; C05.2.triton-priority-policies; C05.2.evidence-check
+C06.1,Optimization gates,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 2, ""SKIPPED"": 2, ""READY"": 1}",C06.1.cpu-quantization-gates; C06.1.accepted-artifact-serving-sweep; C06.1.evidence-check
+C06.2,Multi-camera capacity,BLOCKED,INCOMPLETE,"{""READY"": 2, ""SKIPPED"": 4}",C06.2.cpu-capacity-and-privacy; C06.2.evidence-check
+C07.1,Distributed LLM serving,BLOCKED,INCOMPLETE,"{""READY"": 2, ""SKIPPED"": 5, ""MISSING_PREREQUISITE"": 2}",C07.1.placement-plan; C07.1.cpu-prefix-cache-on-off; C07.1.lora-comparison; C07.1.evidence-check
+C07.2,Agent operations,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 1, ""READY"": 1}",C07.2.agent-recovery-permissions-tasks; C07.2.evidence-check
+C08.1,Tiers and caching,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 1, ""READY"": 1}",C08.1.tiers-cache-version-failure-edge; C08.1.evidence-check
+C08.2,Autoscaling and recovery,BLOCKED,INCOMPLETE,"{""READY"": 2, ""MISSING_PREREQUISITE"": 1}",C08.2.autoscale-simulation; C08.2.keda-load-metric-failure-recovery; C08.2.evidence-check
+C09.1,"Telemetry, drift and evaluation",BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 2, ""READY"": 1}",C09.1.telemetry-drift-production-judge; C09.1.trace-correlation-pii-scan; C09.1.evidence-check
+C09.2,Incident response,BLOCKED,INCOMPLETE,"{""READY"": 2, ""MISSING_PREREQUISITE"": 2}",C09.2.burn-rate-predictions; C09.2.live-alert-incident-recovery; C09.2.review-postmortem; C09.2.evidence-check
+C10.1,Canary rollback,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 3, ""READY"": 1}",C10.1.cpu-canary-scenarios; C10.1.cluster-canary-rollback-quality; C10.1.governance-before-release; C10.1.evidence-check
+C10.2,Capstone demonstration,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 6, ""READY"": 1}",C10.2.capstone-feature-pipeline-training; C10.2.grounded-assistant-rag-gate; C10.2.kafka-capstone-replay-consume; C10.2.kafka-delivery-verification; C10.2.thirty-minute-soak-with-disruption; C10.2.governance-index-demo; C10.2.evidence-check
+X1,Air-gapped delivery,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 2, ""READY"": 1}",X1.bundle-verify-tamper-mirror; X1.disconnected-cluster-pull; X1.evidence-check
+X2,Arabic LLM,BLOCKED,INCOMPLETE,"{""READY"": 2, ""MISSING_PREREQUISITE"": 1, ""SKIPPED"": 1}",X2.arabic-tokenizer-retrieval; X2.arabic-real-model-response-gate; X2.evidence-check
+X3,PDPL engineering controls,BLOCKED,INCOMPLETE,"{""MISSING_PREREQUISITE"": 2, ""READY"": 2}",X3.pdpl-config-and-real-log-scan; X3.four-store-access-erase-verify; X3.breach-clock-exercise; X3.evidence-check
