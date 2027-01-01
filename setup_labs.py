@@ -1,4 +1,4 @@
-"""Interactive host provisioning for Tahakom Lab Runner 3.0 (stdlib only).
+"""Interactive host provisioning for Tahakom Lab Runner 3.3 (stdlib only).
 
 Automatic host provisioning targets Ubuntu 22.04+ / WSL2 / Vast Ubuntu VMs.
 Downloads use HTTPS and publisher SHA256 checks before executable installation.
@@ -24,8 +24,9 @@ import urllib.request
 import zipfile
 from lab_selection import scope_needs, TENANCY
 from cluster_support import cpu_agent_command
+from gpu_monitoring import CHECK_SHELL as GPU_MONITORING_CHECK
 
-VERSION = "3.1"
+VERSION = "3.3"
 K3S_VERSION = "v1.34.1+k3s1"  # same Kubernetes minor as the course matrix
 VAST_GUIDE = "https://docs.vast.ai/guides/instances/virtual-machines"
 
@@ -52,9 +53,12 @@ if [[ "${INSTALL_PLATFORM:-0}" == 1 ]]; then
   [[ -z "${RUNNER_PLATFORM_COMPONENTS:-}" ]] || FILTER=(--only "$RUNNER_PLATFORM_COMPONENTS")
   bash platform/bootstrap.sh --cpu "${FILTER[@]}"
   helm repo add nvidia https://helm.ngc.nvidia.com/nvidia
+  GPU_SERVICE_MONITOR=false
+  if kubectl get crd servicemonitors.monitoring.coreos.com >/dev/null 2>&1; then GPU_SERVICE_MONITOR=true; fi
   helm upgrade --install gpu-operator nvidia/gpu-operator --version "$GPU_OPERATOR" \
     -n gpu-operator --create-namespace -f platform/helm-values/gpu-operator.yaml \
-    --set driver.enabled=false --set toolkit.enabled=false --wait --timeout 15m
+    --set driver.enabled=false --set toolkit.enabled=false \
+    --set dcgmExporter.serviceMonitor.enabled="$GPU_SERVICE_MONITOR" --wait --timeout 15m
   for i in $(seq 1 120); do
     COUNT=$(kubectl get nodes -o json | python -c 'import json,sys; print(sum(int(n.get("status",{}).get("allocatable",{}).get("nvidia.com/gpu","0")) for n in json.load(sys.stdin)["items"]))')
     [[ "$COUNT" -ge 1 ]] && break
@@ -62,12 +66,13 @@ if [[ "${INSTALL_PLATFORM:-0}" == 1 ]]; then
   done
   [[ "$COUNT" -ge 1 ]] || { echo 'GPU device plugin did not advertise physical GPUs'; exit 1; }
 fi
+export CLUSTER_HAS_GPU=1
 if [[ -n "${RUNNER_PLATFORM_COMPONENTS:-}" ]]; then
   python "$RUNNER_VERIFY_PLATFORM" --components "$RUNNER_PLATFORM_COMPONENTS" --gpu
 else
   bash platform/verify-platform.sh
 fi
-'''
+''' + GPU_MONITORING_CHECK
 # Versions not supplied by Code/platform/versions.env are explicit bootstrap pins.
 # Release asset metadata supplies SHA256. Never silently execute an unverified file.
 TOOLS = {
@@ -151,7 +156,7 @@ def matrix_values(path):
 def fetch(url):
     if not url.startswith("https://"):
         raise SetupError("Downloads require HTTPS: " + url)
-    req = urllib.request.Request(url, headers={"User-Agent": "Tahakom-Lab-Runner/3.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Tahakom-Lab-Runner/3.3"})
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=90) as response:
@@ -279,7 +284,7 @@ class Assistant:
         return self.command(["sudo", *argv], **kwargs)
 
     def initialize(self):
-        print("Tahakom Lab Runner 3.1 — install, configure, execute selected labs")
+        print(f"Tahakom Lab Runner {VERSION} — install, configure, execute selected labs")
         print("Host provisioning: Ubuntu 22.04+ / Ubuntu in WSL2 / Vast VM; hardware and approved assets remain real inputs.")
         print("State: " + str(self.state) + "\nConfiguration: " + str(self.config_path))
         if not self.arch:

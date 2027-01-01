@@ -1,0 +1,117 @@
+[
+  {
+    "lab": "C01.1",
+    "exit": 0,
+    "planned_steps": 7
+  },
+  {
+    "lab": "C01.2",
+    "exit": 0,
+    "planned_steps": 6
+  },
+  {
+    "lab": "C02.1",
+    "exit": 0,
+    "planned_steps": 9
+  },
+  {
+    "lab": "C02.2",
+    "exit": 0,
+    "planned_steps": 3
+  },
+  {
+    "lab": "C03.1",
+    "exit": 0,
+    "planned_steps": 8
+  },
+  {
+    "lab": "C03.2",
+    "exit": 0,
+    "planned_steps": 6
+  },
+  {
+    "lab": "C04.1",
+    "exit": 0,
+    "planned_steps": 7
+  },
+  {
+    "lab": "C04.2",
+    "exit": 0,
+    "planned_steps": 11
+  },
+  {
+    "lab": "C05.1",
+    "exit": 0,
+    "planned_steps": 11
+  },
+  {
+    "lab": "C05.2",
+    "exit": 0,
+    "planned_steps": 10
+  },
+  {
+    "lab": "C06.1",
+    "exit": 0,
+    "planned_steps": 9
+  },
+  {
+    "lab": "C06.2",
+    "exit": 0,
+    "planned_steps": 7
+  },
+  {
+    "lab": "C07.1",
+    "exit": 0,
+    "planned_steps": 10
+  },
+  {
+    "lab": "C07.2",
+    "exit": 0,
+    "planned_steps": 2
+  },
+  {
+    "lab": "C08.1",
+    "exit": 0,
+    "planned_steps": 4
+  },
+  {
+    "lab": "C08.2",
+    "exit": 0,
+    "planned_steps": 8
+  },
+  {
+    "lab": "C09.1",
+    "exit": 0,
+    "planned_steps": 6
+  },
+  {
+    "lab": "C09.2",
+    "exit": 0,
+    "planned_steps": 9
+  },
+  {
+    "lab": "C10.1",
+    "exit": 0,
+    "planned_steps": 10
+  },
+  {
+    "lab": "C10.2",
+    "exit": 0,
+    "planned_steps": 10
+  },
+  {
+    "lab": "X1",
+    "exit": 0,
+    "planned_steps": 4
+  },
+  {
+    "lab": "X2",
+    "exit": 0,
+    "planned_steps": 7
+  },
+  {
+    "lab": "X3",
+    "exit": 0,
+    "planned_steps": 6
+  }
+]

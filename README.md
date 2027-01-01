@@ -1,4 +1,4 @@
-# Tahakom MLOps end-to-end lab runner — v3.1
+# Tahakom MLOps end-to-end lab runner — v3.3
 
 The standalone `run_labs.py` now contains **114 explicit workflow steps covering
 all 20 required labs and 3 extensions**, alongside the complete repository CPU
@@ -12,6 +12,36 @@ including its final evidence check, has passed. Unrun routes remain visible.
 Reviewer decisions, approved assets and some site-specific observation receipts
 are inputs; absent inputs produce `MISSING_PREREQUISITE`, not fabricated evidence.
 This runner does not replace instructor assessment.
+
+## Review fixes in v3.3
+
+- `--plan` works on Python 3.10 without interpreter installation, host probes or
+  configuration prompts. It writes the requested plan/reports only.
+- Python 3.11/3.12 still executes directly; Ubuntu 22.04's Python 3.10 enters the
+  private Python 3.12 bootstrap for actual lab execution. Bootstrap honors
+  `--config` and bounds its uv commands with `--setup-timeout`.
+- C01.1 omits monitoring. When a GPU lab later needs it, setup enables exporter
+  monitoring after its CRD exists, creates a skipped canonical ServiceMonitor if
+  necessary, and verifies an UP Prometheus target plus finite GPU-utilization
+  samples. Existing monitors are retained; verify-only mode makes no repairs.
+  The measured scrape check is saved in `artifacts/dcgm-scrape.json`.
+- Lab 1 extends its runner-owned probe's lifetime beyond the exercise timeout.
+  An exit trap removes only Jobs labelled for the current run, including after
+  denial-check errors, so slow pulls/checks cannot expire the restart probe.
+
+The system Python and upstream course source files are retained. The updated
+PDF guide is included inside the ZIP alongside this README.
+
+To upgrade an existing extracted copy, upload the updated ZIP, then run:
+
+```bash
+unzip -o "$HOME/Tahakom_MLOps_Lab_Runner.zip" -d "$HOME/tahakom"
+cd "$HOME/tahakom/Tahakom_Lab_Runner"
+bash start.sh --lab C01.1 --cluster k3s
+```
+
+The ZIP contains no lab_config.json or .tahakom-runner directory, so extraction
+updates runner files without replacing saved configuration or setup cache.
 
 ## Run one lab with setup and prerequisites
 
@@ -60,7 +90,7 @@ are reused. This is not mid-experiment resumption.
 
 The corrected native GPU setup probe uses a complete course image tag such as
 `nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04`. The course stays v6.4; the runner is
-v3.1. Real GPU/SDK assets, reviewed decisions and site service inputs still need
+v3.3. Real GPU/SDK assets, reviewed decisions and site service inputs still need
 the actual values described by the wizard and course lab guide.
 
 ## One command
@@ -69,15 +99,12 @@ Extract the ZIP, open Ubuntu 22.04+ (including Ubuntu in Windows WSL2, or an Ubu
 into `Tahakom_Lab_Runner`. Run:
 
 ```bash
-python3 run_labs.py
-```
-
-The recommended launcher also bootstraps a private Python 3.12 when the installed
-Python is outside the course-tested 3.11–3.12 range (including Ubuntu 22.04):
-
-```bash
 bash start.sh
 ```
+
+The launcher uses installed Python 3.11/3.12 directly. If the installed Python is
+outside that range, it bootstraps a private Python 3.12 before launching the
+controller. This includes Ubuntu 22.04's default Python 3.10.
 
 Enter your Ubuntu sudo password when the package manager needs it. The command:
 

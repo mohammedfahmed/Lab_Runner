@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Clone Tahakom MLOps and execute CPU, GPU and Kubernetes lab workflows.
 
-Python 3.11+, Linux/macOS/WSL. Standard library only in this controller.
+Python 3.11+ for execution, 3.10+ for plans. Linux/macOS/WSL.
+Standard library only in this controller.
 Run in a disposable lab workspace: repository tests execute repository code.
 """
 from __future__ import annotations
@@ -26,6 +27,7 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from lab_selection import dependency_graph, select_workflow, normalized_labs, scope_needs, regression_nodes, platform_components
+from gpu_monitoring import CHECK_SHELL as GPU_MONITORING_CHECK
 
 DEFAULT_REPO = "https://github.com/KAUST-Academy/2026_Tahakom_MLOps.git"
 
@@ -496,12 +498,12 @@ class EndToEndRunner(Runner):
         self.values = {k: str(v) for k, v in self.config.get("values", {}).items() if v is not None}
         if any(not re.fullmatch(r"[A-Z][A-Z0-9_]*", k) for k in self.values):
             raise ValueError("Configuration value names must be uppercase environment-variable names.")
-        reserved = {"HOME", "CODEX_HOME", "PATH", "PYTHONPATH", "KUBECONFIG", "OUT", "CODE", "RUN_ID", "MLOPS_PY", "MLOPS_EVIDENCE_DIR", "RUNNER_HELPERS"}
+        reserved = {"HOME", "CODEX_HOME", "PATH", "PYTHONPATH", "KUBECONFIG", "OUT", "CODE", "RUN_ID", "MLOPS_PY", "MLOPS_EVIDENCE_DIR", "RUNNER_HELPERS", "RUNNER_GPU_MONITORING", "RUNNER_VERIFY_PLATFORM", "RUNNER_PLATFORM_COMPONENTS"}
         if reserved & self.values.keys():
             raise ValueError("Configuration cannot override controller paths or credentials routing: " + ", ".join(sorted(reserved & self.values.keys())))
         super().__init__(args, out)
         self.target_labs = normalized_labs(getattr(args, 'lab', None), [row[0] for row in LABS])
-        self.meta.update({"runner_version": "3.1", "profile": args.route,
+        self.meta.update({"runner_version": "3.3", "profile": args.route,
                           "scope": "End-to-end execution plan for all 20 required labs and 3 extensions. Completion requires successful selected steps and evidence checks; unavailable steps remain visible."})
         self.env.pop("CUDA_VISIBLE_DEVICES", None)
         self.env.update(self.values)
@@ -533,6 +535,7 @@ class EndToEndRunner(Runner):
         self.scope = scope_needs(self.workflow)
         self.env['RUNNER_PLATFORM_COMPONENTS'] = platform_components(self.scope['lab_ids'], len(self.target_labs) == len(LABS))
         self.env['RUNNER_VERIFY_PLATFORM'] = str(Path(__file__).resolve().with_name('verify_platform.py'))
+        self.env['RUNNER_GPU_MONITORING'] = str(Path(__file__).resolve().with_name('gpu_monitoring.py'))
         self.meta.update({'requested_labs': self.target_labs,
                           'prerequisite_steps': [s['id'] for s in self.workflow if s['selection_role'] == 'prerequisite'],
                           'planned_steps': len(self.workflow),
@@ -694,7 +697,8 @@ class EndToEndRunner(Runner):
             script.write_text(SHELL_PREAMBLE + "\n" + spec["shell"].strip() + "\n")
             ok = self.run(spec["id"], ["bash", script], cwd=self.code / spec.get("cwd", ""), lab=spec["lab"],
                           expected=tuple(spec.get("expected", [0])), timeout=spec.get("timeout", self.args.timeout),
-                          require_output=spec.get("require_output"), env={"MLOPS_GPU_STEP": "1" if spec.get("gpu_python") else "0"})
+                          require_output=spec.get("require_output"), env={"MLOPS_GPU_STEP": "1" if spec.get("gpu_python") else "0",
+                                                                           "RUNNER_STEP_TIMEOUT": str(spec.get("timeout", self.args.timeout))})
             row = self.steps[-1]
             row.update({"step_id": spec["id"], "required": spec.get("required", True), "phase": spec.get("phase", "exercise"),
                         "site_override": spec.get("site_override", False)})
@@ -940,7 +944,7 @@ if [[ -n "${RUNNER_PLATFORM_COMPONENTS:-}" ]]; then
 else
   bash platform/verify-platform.sh
 fi
-''', [*kube, "tool:helm"], cwd="", timeout=3600)
+''' + GPU_MONITORING_CHECK, [*kube, "tool:helm"], cwd="", timeout=3600)
     add("PLATFORM", "course-image", r'''
 if [[ -n "${COURSE_IMAGE:-}" ]]; then docker buildx imagetools inspect "$COURSE_IMAGE"; else
   : "${REGISTRY:?Set REGISTRY or an existing COURSE_IMAGE}"
@@ -986,7 +990,12 @@ emit PROBE_IMAGE "$REGISTRY/team-a/gpu-probe@$D"
 ''', [*docker, "value:REGISTRY"])
     add("C01.1", "placement-denials-restart", r'''
 kubectl apply -f manifests/00-namespaces.yaml -f manifests/10-quota.yaml -f manifests/20-kueue.yaml -f manifests/30-priority.yaml -f manifests/40-networkpolicy.yaml
-bash scripts/render.sh "$PROBE_IMAGE" | yq 'select(.metadata.name == "gpu-probe")' | kubectl apply -f -
+# Hold only the runner's Job beyond the bounded exercise timeout. Slow denial
+# checks/image pulls must not let the probe complete before the restart drill.
+cleanup_probe() { kubectl -n team-a delete job -l "mlops.runner=$RUN_ID" --ignore-not-found --wait=false >/dev/null 2>&1 || true; }
+trap cleanup_probe EXIT
+bash scripts/render.sh "$PROBE_IMAGE" | yq -o=json 'select(.metadata.name == "gpu-probe")' | python "$RUNNER_HELPERS" hold-probe "$RUN_ID" > "$OUT/artifacts/c011-probe-job.json"
+kubectl apply -f "$OUT/artifacts/c011-probe-job.json"
 kubectl -n team-a wait --for=condition=Ready pod -l job-name=gpu-probe --timeout=300s
 kubectl -n team-a logs job/gpu-probe | tail -1 > before.json
 python scripts/record_evidence.py placement --job gpu-probe --namespace team-a
@@ -1748,6 +1757,16 @@ elif command == 'ray-service':
     except KeyboardInterrupt: pass
     finally:
         serve.shutdown(); ray.shutdown(); ray_tmp.cleanup()
+elif command == 'hold-probe':
+    job = json.load(sys.stdin)
+    assert job.get('kind') == 'Job' and job.get('metadata', {}).get('name') == 'gpu-probe'
+    assert job['metadata'].get('namespace') == 'team-a'
+    job['metadata'].setdefault('labels', {})['mlops.runner'] = args[0]
+    for container in job['spec']['template']['spec']['containers']:
+        env = container.setdefault('env', [])
+        env[:] = [e for e in env if e.get('name') != 'PROBE_SLEEP']
+        env.append({'name': 'PROBE_SLEEP', 'value': str(int(os.environ.get('RUNNER_STEP_TIMEOUT', '1800')) + 3600)})
+    print(json.dumps(job))
 elif command == 'wait-restart':
     import subprocess
     ns,pod=args; end=time.monotonic()+180
@@ -2033,7 +2052,9 @@ def main(argv=None):
         return 0
     if args.config is None and not args.plan and Path("lab_config.json").is_file():
         args.config = Path("lab_config.json")
-    if os.name != "posix" or sys.version_info < (3, 11):
+    # Planning only builds stdlib data/reports and works on Ubuntu 22.04's
+    # Python 3.10. It must not require interpreter installation or host probes.
+    if os.name != "posix" or sys.version_info < ((3, 10) if args.plan else (3, 11)):
         ap.error("Use Python 3.11+ on Linux, macOS or Windows WSL2.")
     if args.timeout <= 0 or args.setup_timeout <= 0:
         ap.error("Timeouts must be positive")

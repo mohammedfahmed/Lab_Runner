@@ -1,9 +1,0 @@
-{
-  "url": "https://hub.docker.com/v2/repositories/nvidia/cuda/tags/12.8.1-cudnn-runtime-ubuntu24.04",
-  "http_status": 200,
-  "tag": "12.8.1-cudnn-runtime-ubuntu24.04",
-  "architectures": [
-    "amd64",
-    "arm64"
-  ]
-}

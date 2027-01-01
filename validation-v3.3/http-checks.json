@@ -1,0 +1,73 @@
+[
+  {
+    "url": "https://cloud.vast.ai/",
+    "status": 200,
+    "final_url": "https://cloud.vast.ai/"
+  },
+  {
+    "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/installing-tensorrt/installing.html",
+    "status": 200,
+    "final_url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/installing-tensorrt/installing.html"
+  },
+  {
+    "url": "https://docs.nvidia.com/deepstream/text/DS_Installation",
+    "status": 200,
+    "final_url": "https://docs.nvidia.com/deepstream/text/DS_Installation"
+  },
+  {
+    "url": "https://docs.vast.ai/guides/instances/choosing/find-and-rent",
+    "status": 200,
+    "final_url": "https://docs.vast.ai/guides/instances/choosing/find-and-rent"
+  },
+  {
+    "url": "https://docs.vast.ai/guides/instances/connect/ssh",
+    "status": 200,
+    "final_url": "https://docs.vast.ai/guides/instances/connect/ssh"
+  },
+  {
+    "url": "https://docs.vast.ai/guides/instances/storage/data-movement",
+    "status": 200,
+    "final_url": "https://docs.vast.ai/guides/instances/storage/data-movement"
+  },
+  {
+    "url": "https://docs.vast.ai/guides/instances/storage/types",
+    "status": 200,
+    "final_url": "https://docs.vast.ai/guides/instances/storage/types"
+  },
+  {
+    "url": "https://docs.vast.ai/guides/instances/virtual-machines",
+    "status": 200,
+    "final_url": "https://docs.vast.ai/guides/instances/virtual-machines"
+  },
+  {
+    "url": "https://docs.vast.ai/guides/reference/keys",
+    "status": 200,
+    "final_url": "https://docs.vast.ai/guides/reference/keys"
+  },
+  {
+    "url": "https://hub.docker.com/v2/repositories/nvidia/cuda/tags/12.8.1-cudnn-runtime-ubuntu24.04",
+    "status": 200,
+    "final_url": "https://hub.docker.com/v2/repositories/nvidia/cuda/tags/12.8.1-cudnn-runtime-ubuntu24.04",
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  {
+    "url": "https://hub.docker.com/v2/repositories/nvidia/cuda/tags/12.8.1-cudnn-devel-ubuntu24.04",
+    "status": 200,
+    "final_url": "https://hub.docker.com/v2/repositories/nvidia/cuda/tags/12.8.1-cudnn-devel-ubuntu24.04",
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  {
+    "url": "https://hub.docker.com/v2/repositories/pytorch/pytorch/tags/2.7.1-cuda12.8-cudnn9-runtime",
+    "status": 200,
+    "final_url": "https://hub.docker.com/v2/repositories/pytorch/pytorch/tags/2.7.1-cuda12.8-cudnn9-runtime",
+    "architectures": [
+      "amd64"
+    ]
+  }
+]

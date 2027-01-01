@@ -29,7 +29,9 @@ if ! command -v python3 >/dev/null 2>&1; then
   "${TASK_SUDO[@]}" apt-get update
   "${TASK_SUDO[@]}" apt-get install -y python3 python3-venv
 fi
-if ! python3 -c 'import sys; raise SystemExit((3,11) <= sys.version_info[:2] <= (3,12))'; then
+# Shell success (0) means the interpreter is in the course-supported range.
+# Passing the boolean directly reverses this: True exits 1, False exits 0.
+if ! python3 -c 'import sys; raise SystemExit(0 if (3,11) <= sys.version_info[:2] <= (3,12) else 1)'; then
   exec python3 "$TASK_DIR/bootstrap_python.py" "$@"
 fi
 exec python3 "$TASK_DIR/run_labs.py" "$@"

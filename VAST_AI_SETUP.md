@@ -22,6 +22,20 @@
 Vast VMs are beta: startup may be slow and some launches fail. Use the VM-specific
 documentation below rather than older FAQs that describe only Docker instances.
 
+## Update an existing installation
+
+Upload the new v3.3 ZIP, then extract over the runner files with:
+
+```bash
+unzip -o "$HOME/Tahakom_MLOps_Lab_Runner.zip" -d "$HOME/tahakom"
+cd "$HOME/tahakom/Tahakom_Lab_Runner"
+```
+
+The archive does not contain your saved lab_config.json or .tahakom-runner cache.
+V3.3 retains the corrected launcher check and adds Python 3.10 read-only plans,
+explicit bootstrap configuration, GPU scrape verification after monitoring is
+installed, and a held/reliably cleaned-up Lab 1 restart probe.
+
 ## Run one command
 
 ```bash
@@ -88,6 +102,7 @@ by the course's container-based experiments.
 - [NVIDIA GPU Operator 26.3](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/26.3/getting-started.html)
 - [NVIDIA Container Toolkit installation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
 
-This release has automated controller tests and real CLI download/version checks.
+This release has 106 automated controller/regression tests. Earlier verified CLI
+download/version evidence is described in VALIDATION.md.
 Full K3s/GPU/Vast provisioning and complete lab runtime validation still require
 execution on the selected VM; they have not been established on the build host.
